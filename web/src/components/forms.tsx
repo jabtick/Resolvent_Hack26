@@ -1,4 +1,5 @@
 // Shared bits for the auth and profile forms.
+import { Eye, EyeOff } from "lucide-react";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -27,19 +28,44 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string | null | undefined;
 };
 
-/** Labelled input with an inline error under it. */
-export function Field({ label, error, id, ...rest }: FieldProps) {
+/**
+ * Labelled input with an inline error under it. A password field gets an eye button that
+ * shows and hides what was typed.
+ */
+export function Field({ label, error, id, type, ...rest }: FieldProps) {
   const fid = id ?? `f-${label.replace(/\s+/g, "-")}`;
+  const [shown, setShown] = useState(false);
+  const isPassword = type === "password";
+  const input = (
+    <input
+      id={fid}
+      type={isPassword && shown ? "text" : type}
+      aria-invalid={!!error}
+      aria-describedby={error ? `${fid}-err` : undefined}
+      className={isPassword ? `${inputClass} pr-12` : inputClass}
+      {...rest}
+    />
+  );
   return (
     <label htmlFor={fid} className="block text-sm font-bold">
       {label}
-      <input
-        id={fid}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${fid}-err` : undefined}
-        className={inputClass}
-        {...rest}
-      />
+      {isPassword ? (
+        <div className="relative">
+          {input}
+          <button
+            type="button"
+            onClick={() => setShown((v) => !v)}
+            aria-label={shown ? "Скрий паролата" : "Покажи паролата"}
+            aria-pressed={shown}
+            aria-controls={fid}
+            className="absolute right-1 top-1/2 mt-0.5 grid size-10 -translate-y-1/2 place-items-center text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {shown ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+          </button>
+        </div>
+      ) : (
+        input
+      )}
       {error && (
         <span id={`${fid}-err`} className="mt-1 block text-sm font-normal text-destructive">
           {error}

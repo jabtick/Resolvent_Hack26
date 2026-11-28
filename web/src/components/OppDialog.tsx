@@ -1,5 +1,5 @@
 // The organizer's form for a new item (from the calendar) or for editing one of
-// their own (from the dashboard on /profile). Publishing needs a verified org;
+// their own (from /dashboard). Publishing needs a verified org;
 // the database enforces that too, this only hides the option.
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -77,6 +77,8 @@ function OppForm({
   const { busy, run } = useBusy();
   const [error, setError] = useState<string | null>(null);
   const [tagIds, setTagIds] = useState<number[]>(initial?.tagIds ?? []);
+  // Which button was pressed, so only that one says "…" while saving.
+  const [saving, setSaving] = useState<"publish" | "draft" | null>(null);
 
   function flip(id: number) {
     setTagIds((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
@@ -90,7 +92,10 @@ function OppForm({
     if (!get("title")) return setError("Въведи заглавие.");
     if (get("title").length > 200) return setError("Заглавието е до 200 знака.");
     setError(null);
-    const publish = d.get("publish") === "on";
+    // Two submit buttons: "publish" and "draft". Enter in a field counts as the first one.
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    const publish = canPublish && (submitter?.getAttribute("value") ?? "publish") === "publish";
+    setSaving(publish ? "publish" : "draft");
     await run(async () => {
       const p = {
         title: get("title"),
@@ -107,15 +112,25 @@ function OppForm({
       if (initial) await api.opps.update(initial.id, p);
       else await api.opps.create(p);
       await refresh();
-      toast.success(publish ? "Публикувано" : "Запазено като чернова");
+      toast.success(
+        publish
+          ? wasPublished
+            ? "Промените са запазени"
+            : "Публикувано"
+          : wasPublished
+            ? "Обявата е свалена — вече е чернова"
+            : "Запазено като чернова",
+      );
       onClose();
     });
+    setSaving(null);
   }
 
   // The database lets only verified orgs save a published item, so an org that lost
   // verification (e.g. renamed) turns it back into a draft by saving.
   const canPublish = verified;
-  const willUnpublish = !verified && initial?.status === "published";
+  const wasPublished = initial?.status === "published";
+  const willUnpublish = !verified && wasPublished;
   // Keep a type the form no longer offers (open_day, …) selectable for old items.
   const types =
     initial && !OPP_TYPES.includes(initial.type) ? [...OPP_TYPES, initial.type] : OPP_TYPES;
@@ -215,16 +230,12 @@ function OppForm({
           </div>
         )}
       </fieldset>
-      {canPublish && (
-        <label className="flex items-center gap-2 text-sm font-bold">
-          <input
-            name="publish"
-            type="checkbox"
-            defaultChecked={initial ? initial.publish : false}
-            className="h-5 w-5 accent-[var(--primary)]"
-          />
-          {initial ? "Публикувана" : "Публикувай веднага"}
-        </label>
+      {initial && canPublish && (
+        <p className="text-sm text-muted-foreground">
+          {wasPublished
+            ? "Обявата е публикувана и се вижда във фийда."
+            : "Обявата е чернова — вижда я само твоята организация."}
+        </p>
       )}
       {willUnpublish && (
         <p className="bg-accent p-2 text-sm font-bold">
@@ -232,7 +243,7 @@ function OppForm({
         </p>
       )}
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <button
           type="button"
           onClick={onClose}
@@ -241,13 +252,44 @@ function OppForm({
         >
           ОТКАЗ
         </button>
-        <button
-          type="submit"
-          disabled={busy}
-          className="zine-pink jitter bg-ink px-4 py-2 font-heavy text-lg text-paper"
-        >
-          {busy ? "ЗАПАЗВАМ…" : "ЗАПАЗИ"}
-        </button>
+        {canPublish ? (
+          <>
+            {/* The main action comes first in the DOM, so Enter in a field does it. */}
+            <button
+              type="submit"
+              value="publish"
+              disabled={busy}
+              className="zine-pink jitter order-last bg-ink px-4 py-2 font-heavy text-lg text-paper"
+            >
+              {saving === "publish"
+                ? "ЗАПАЗВАМ…"
+                : wasPublished
+                  ? "ЗАПАЗИ ПРОМЕНИТЕ"
+                  : "ПУБЛИКУВАЙ"}
+            </button>
+            <button
+              type="submit"
+              value="draft"
+              disabled={busy}
+              className="border-[3px] border-ink bg-card px-4 py-2 font-heavy text-lg"
+            >
+              {saving === "draft"
+                ? "ЗАПАЗВАМ…"
+                : wasPublished
+                  ? "СВАЛИ В ЧЕРНОВА"
+                  : "ЗАПАЗИ ЧЕРНОВА"}
+            </button>
+          </>
+        ) : (
+          <button
+            type="submit"
+            value="draft"
+            disabled={busy}
+            className="zine-pink jitter bg-ink px-4 py-2 font-heavy text-lg text-paper"
+          >
+            {busy ? "ЗАПАЗВАМ…" : "ЗАПАЗИ ЧЕРНОВА"}
+          </button>
+        )}
       </div>
     </form>
   );

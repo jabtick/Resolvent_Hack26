@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { ORG_TYPE_LABEL, type AccountType, type OrgType } from "@/lib/auth";
 import {
   isUnder14,
+  formatBgDateInput,
   parseBgDate,
   validateDisplayName,
   validateEmail,
@@ -55,7 +56,7 @@ function CreateProfile() {
     const next: Errors = {
       username: validateUsername(username),
       displayName: type === "student" ? validateDisplayName(displayName) : null,
-      birth: type === "student" && !birthDate ? "Въведи дата като 01.05.2008." : null,
+      birth: type === "student" && !birthDate ? "Въведи дата като 01.05.2008 или 1.5.2008." : null,
       guardianEmail: askParent ? validateEmail(guardianEmail) : null,
       orgName: type === "organizer" ? validateOrgName(orgName) : null,
       orgType: type === "organizer" && !orgType ? "Избери вид." : null,
@@ -117,10 +118,15 @@ function CreateProfile() {
             <Field
               label="Дата на раждане (ДД.ММ.ГГГГ)"
               name="birth"
-              inputMode="numeric"
+              // "decimal" keeps a dot key on phones, for "1.5.2008"; the dots also go in by themselves.
+              inputMode="decimal"
+              autoComplete="bday"
               placeholder="01.05.2008"
+              maxLength={10}
               value={birth}
-              onChange={(e) => setBirth(e.target.value)}
+              onChange={(e) =>
+                setBirth(formatBgDateInput(e.target.value, e.target.value.length > birth.length))
+              }
               error={errors.birth}
             />
             {under14 && (

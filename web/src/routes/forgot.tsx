@@ -20,6 +20,7 @@ function Forgot() {
     email?: string | null;
     code?: string | null;
     password?: string | null;
+    repeat?: string | null;
   }>({});
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -37,12 +38,14 @@ function Forgot() {
     }
     const code = String(d.get("code") ?? "").trim();
     const password = String(d.get("password") ?? "");
+    const repeat = String(d.get("repeat") ?? "");
     const next = {
       code: /^\d{6,8}$/.test(code) ? null : "Кодът е от 6 до 8 цифри.",
       password: validatePassword(password),
+      repeat: password === repeat ? null : "Паролите не съвпадат.",
     };
     setErrors(next);
-    if (next.code || next.password) return;
+    if (next.code || next.password || next.repeat) return;
     await run(() => resetPassword(email, code, password));
   }
 
@@ -75,6 +78,13 @@ function Forgot() {
               type="password"
               autoComplete="new-password"
               error={errors.password}
+            />
+            <Field
+              label="Потвърди паролата"
+              name="repeat"
+              type="password"
+              autoComplete="new-password"
+              error={errors.repeat}
             />
           </div>
         )}
