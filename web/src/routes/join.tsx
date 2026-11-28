@@ -24,7 +24,7 @@ export const Route = createFileRoute("/join")({
 const SIDES = [
   {
     id: "student",
-    title: "УЧЕНИК",
+    title: "УЧЕНИК / СТУДЕНТ",
     sub: "Намери възможности. Изгради си бъдещето.",
     icon: Rocket,
     cls: "bg-secondary text-secondary-foreground tilt-l",
@@ -32,7 +32,7 @@ const SIDES = [
   {
     id: "organizer",
     title: "ОРГАНИЗАТОР",
-    sub: "Публикувай събития. Намери следващия си екип.",
+    sub: "Публикувай обяви. Намери следващия си екип.",
     icon: Megaphone,
     cls: "bg-primary text-primary-foreground tilt-r",
   },
@@ -98,7 +98,7 @@ function Join() {
             </button>
             <div className="zine animate-in fade-in zoom-in-95 bg-card p-6 duration-300">
               <span className="ransom text-xl">
-                {picked === "student" ? "УЧЕНИК" : "ОРГАНИЗАТОР"}
+                {picked === "student" ? "УЧЕНИК / СТУДЕНТ" : "ОРГАНИЗАТОР"}
               </span>
               <form noValidate className="mt-5 space-y-4" onSubmit={(e) => void submit(e)}>
                 <Field

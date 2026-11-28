@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, Clock, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Clock, FileSpreadsheet, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { useBusy } from "@/components/forms";
 import { Nav } from "@/components/Nav";
 import { OppDialog } from "@/components/OppDialog";
+import { ResultsDialog } from "@/components/ResultsDialog";
 import {
   Dialog,
   DialogContent,
@@ -36,7 +37,7 @@ const FILTERS: [Filter, string][] = [
 
 const VERIFICATION = {
   verified: null,
-  pending: "Организацията ти чака проверка. Дотогава обявите ти се пазят като чернови.",
+  pending: "Организацията ти чака проверка. Дотогава обявите ти остават чернови.",
   rejected: "Проверката на организацията е отказана. Пиши ни, за да я прегледаме пак.",
 } as const;
 
@@ -106,6 +107,7 @@ function Board({ verified }: { verified: boolean }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<OppStat | null>(null);
+  const [results, setResults] = useState<OppStat | null>(null);
 
   if (stats.isPending) {
     return <div className="zine h-64 animate-pulse bg-muted" aria-busy="true" />;
@@ -292,6 +294,17 @@ function Board({ verified }: { verified: boolean }) {
                           <td className="p-3 text-right font-heavy tabular-nums">{r.saves}</td>
                           <td className="p-3">
                             <div className="flex justify-end gap-2">
+                              {r.status === "published" && verified && (
+                                <button
+                                  type="button"
+                                  onClick={() => setResults(r)}
+                                  className="jitter border-2 border-ink p-1"
+                                  aria-label={`Качи резултати за „${r.title}“`}
+                                  title="Качи резултати (Excel)"
+                                >
+                                  <FileSpreadsheet className="size-4" />
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => setEditing(r.id)}
@@ -327,6 +340,7 @@ function Board({ verified }: { verified: boolean }) {
         <OppDialog verified={verified} editId={editing} onClose={() => setEditing(null)} />
       )}
       {deleting && <DeleteDialog opp={deleting} onClose={() => setDeleting(null)} />}
+      {results && <ResultsDialog opp={results} onClose={() => setResults(null)} />}
     </div>
   );
 }

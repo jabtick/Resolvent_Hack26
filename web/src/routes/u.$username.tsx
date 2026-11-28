@@ -3,6 +3,7 @@ import { ExternalLink, ShieldCheck } from "lucide-react";
 
 import { Nav } from "@/components/Nav";
 import { BadgeCard } from "@/components/BadgeCard";
+import { FollowButton } from "@/components/FollowButton";
 import { OppCard } from "@/components/OppCard";
 import { ProfileHeader, Section } from "@/components/ProfileHeader";
 import { api } from "@/lib/api";
@@ -136,6 +137,7 @@ function OrganizerPage({ o, opps }: { o: PublicOrganizer; opps: Opp[] }) {
         subtitle={`@${o.username} · ${ORG_TYPE_LABEL[o.orgType]}`}
       >
         <div className="mt-5 flex flex-wrap items-center gap-3">
+          <FollowButton organizerId={o.profileId} />
           {o.verified ? (
             <span className="flex items-center gap-2 border-[3px] border-ink bg-secondary px-3 py-1 font-heavy text-lg text-secondary-foreground">
               <ShieldCheck className="h-5 w-5" />

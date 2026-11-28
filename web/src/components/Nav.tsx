@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 
 import { useAccount } from "@/components/AccountProvider";
+import { NotificationBell } from "@/components/NotificationBell";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
 import { useMyProfile } from "@/lib/queries";
@@ -54,6 +55,7 @@ export function Nav() {
           >
             <CalendarDays />
           </Link>
+          <NotificationBell />
           <Link
             to={signedIn ? "/profile" : "/join"}
             className="zine-pink jitter hidden bg-ink px-4 py-1 font-heavy text-xl text-paper sm:block"

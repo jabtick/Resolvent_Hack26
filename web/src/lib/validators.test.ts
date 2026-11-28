@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   isUnder14,
+  formatBgDateInput,
   parseBgDate,
   toIsoDate,
   validateDisplayName,
@@ -63,4 +64,25 @@ describe("parseBgDate", () => {
   it("before 1900", () => expect(parseBgDate("01.05.1899", today)).toBeNull());
   it("future", () => expect(parseBgDate("01.01.2030", today)).toBeNull());
   it("toIsoDate", () => expect(toIsoDate(new Date(2008, 4, 1))).toBe("2008-05-01"));
+  it("slashes and dashes", () => {
+    expect(parseBgDate("1/5/2008", today)).toEqual(new Date(2008, 4, 1));
+    expect(parseBgDate("01-05-2008", today)).toEqual(new Date(2008, 4, 1));
+  });
+});
+
+describe("formatBgDateInput (dots go in by themselves)", () => {
+  const typed = (s: string) => formatBgDateInput(s);
+  it("digits only", () => expect(typed("01052008")).toBe("01.05.2008"));
+  it("dot after a two-digit day while typing", () => expect(typed("01")).toBe("01."));
+  it("dot after a two-digit month", () => expect(typed("01.05")).toBe("01.05."));
+  it("single digits with own dots", () => expect(typed("1.5.2008")).toBe("1.5.2008"));
+  it("slash and dash become dots", () => {
+    expect(typed("1/5/2008")).toBe("1.5.2008");
+    expect(typed("1-5-2008")).toBe("1.5.2008");
+  });
+  it("no double dots", () => expect(typed("01..05")).toBe("01.05."));
+  it("year stops at 4 digits", () => expect(typed("01.05.200899")).toBe("01.05.2008"));
+  it("letters are dropped", () => expect(typed("1a.5b.2008")).toBe("1.5.2008"));
+  it("Backspace over the dot is not undone", () =>
+    expect(formatBgDateInput("01", false)).toBe("01"));
 });

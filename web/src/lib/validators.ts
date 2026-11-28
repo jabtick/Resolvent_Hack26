@@ -45,9 +45,42 @@ export function isUnder14(birth: Date, today: Date): boolean {
   return age < 14;
 }
 
-/** Reads "01.05.2008" or "1.5.2008". Null for impossible, pre-1900 or future dates. */
+/**
+ * What a date field shows while someone types: dots go in by themselves, so "01052008"
+ * becomes "01.05.2008"; "1.5.2008" (no leading zeros) and "/", "-" or a space as the
+ * separator work too. `typing` (the text got longer) also adds the dot right after a
+ * two-digit day or month, so deleting it with Backspace isn't undone at once.
+ */
+export function formatBgDateInput(raw: string, typing = true): string {
+  let out = "";
+  let part = 0; // 0 = day, 1 = month, 2 = year
+  let len = 0; // digits in the current part
+  for (const c of raw) {
+    if (c >= "0" && c <= "9") {
+      if (part < 2 && len === 2) {
+        out += ".";
+        part++;
+        len = 0;
+      }
+      if (part === 2 && len === 4) break;
+      out += c;
+      len++;
+    } else if (/[./\-\s,]/.test(c) && part < 2 && len > 0) {
+      out += ".";
+      part++;
+      len = 0;
+    }
+  }
+  if (typing && part < 2 && len === 2) out += ".";
+  return out;
+}
+
+/**
+ * Reads "01.05.2008", "1.5.2008", "1/5/2008" or "1-5-2008". Null for impossible, pre-1900
+ * or future dates.
+ */
 export function parseBgDate(v: string, today = new Date()): Date | null {
-  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v.trim());
+  const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(v.trim());
   if (!m) return null;
   const d = Number(m[1]);
   const mo = Number(m[2]);
