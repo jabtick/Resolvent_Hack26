@@ -7,7 +7,7 @@ import { AuthPage, Field, SubmitButton, TextLink, useBusy } from "@/components/f
 
 export const Route = createFileRoute("/code")({
   head: () => ({
-    meta: [{ title: "Код от имейла — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Код от имейла — EVOLVE" }, { name: "robots", content: "noindex" }],
   }),
   component: Code,
 });

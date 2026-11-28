@@ -30,24 +30,24 @@ export const Route = createFileRoute("/u/$username")({
     meta:
       loaderData?.kind === "organizer"
         ? [
-            { title: `${loaderData.o.orgName} — NO FUTURE?` },
+            { title: `${loaderData.o.orgName} — EVOLVE` },
             {
               name: "description",
-              content: `${loaderData.o.orgName}: състезания, стипендии и стажове в NO FUTURE?`,
+              content: `${loaderData.o.orgName}: състезания, стипендии и стажове в EVOLVE`,
             },
-            { property: "og:title", content: `${loaderData.o.orgName} — NO FUTURE?` },
+            { property: "og:title", content: `${loaderData.o.orgName} — EVOLVE` },
             { property: "og:type", content: "profile" },
           ]
         : loaderData
           ? [
-              { title: `${loaderData.p.displayName} (@${loaderData.p.username}) — NO FUTURE?` },
+              { title: `${loaderData.p.displayName} (@${loaderData.p.username}) — EVOLVE` },
               {
                 name: "description",
                 content:
                   loaderData.p.bio?.slice(0, 160) ??
-                  `Профилът на ${loaderData.p.displayName} в NO FUTURE?`,
+                  `Профилът на ${loaderData.p.displayName} в EVOLVE`,
               },
-              { property: "og:title", content: `${loaderData.p.displayName} — NO FUTURE?` },
+              { property: "og:title", content: `${loaderData.p.displayName} — EVOLVE` },
               {
                 property: "og:description",
                 content:
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/u/$username")({
               },
               { property: "og:type", content: "profile" },
             ]
-          : [{ title: `@${params.username} — NO FUTURE?` }, { name: "robots", content: "noindex" }],
+          : [{ title: `@${params.username} — EVOLVE` }, { name: "robots", content: "noindex" }],
   }),
   errorComponent: LoadError,
   component: PublicProfile,

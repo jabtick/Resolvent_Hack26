@@ -19,7 +19,7 @@ import { authRedirect } from "@/lib/redirect";
 
 import appCss from "../styles.css?url";
 
-export const BRAND = "NO FUTURE?";
+export const BRAND = "EVOLVE";
 
 function NotFoundComponent() {
   return (

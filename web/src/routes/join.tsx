@@ -11,7 +11,7 @@ import { validateEmail, validatePassword } from "@/lib/validators";
 export const Route = createFileRoute("/join")({
   head: () => ({
     meta: [
-      { title: "Регистрация — NO FUTURE?" },
+      { title: "Регистрация — EVOLVE" },
       {
         name: "description",
         content: "Ученик, студент или организатор — избери страна и направи профил.",

@@ -15,7 +15,7 @@
 import type { Badge } from "./achievements";
 import { PLACE_LABEL } from "./achievements";
 
-export const BRAND = "NO FUTURE?";
+export const BRAND = "EVOLVE";
 
 /** The public page a shared link points at: `https://<site>/b/<id>`. */
 export function badgePublicUrl(badgeId: string, origin: string): string {
@@ -178,5 +178,5 @@ export function imageFileName(b: Badge): string {
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);
-  return `no-future-${slug || b.id}.png`;
+  return `evolve-${slug || b.id}.png`;
 }

@@ -25,7 +25,7 @@ import { isUnder14, validateDisplayName, validateOrgName } from "@/lib/validator
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
-    meta: [{ title: "Моят профил — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Моят профил — EVOLVE" }, { name: "robots", content: "noindex" }],
   }),
   component: Profile,
 });

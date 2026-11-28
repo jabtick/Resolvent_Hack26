@@ -1,4 +1,4 @@
-# NO FUTURE? — website
+# EVOLVE — website
 
 React site for the hackathon project: TanStack Start (server-rendered React), Tailwind v4, shadcn/ui, Supabase. It started from the Lovable prototype (`design/lovable/no-future-source/`, kept as reference) and is connected to the team's Supabase project and the schema in `supabase/migrations/`.
 

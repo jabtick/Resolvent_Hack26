@@ -21,7 +21,7 @@ import { useMyProfile, useMyStats, useRefreshOpps } from "@/lib/queries";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
-    meta: [{ title: "Табло — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Табло — EVOLVE" }, { name: "robots", content: "noindex" }],
   }),
   component: DashboardPage,
 });

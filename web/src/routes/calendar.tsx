@@ -26,7 +26,7 @@ import { useFeed, useMyProfile, useSavedIds } from "@/lib/queries";
 export const Route = createFileRoute("/calendar")({
   head: () => ({
     meta: [
-      { title: "Календар — NO FUTURE?" },
+      { title: "Календар — EVOLVE" },
       { name: "description", content: "Срокове и дати на състезания, стипендии и стажове." },
     ],
   }),

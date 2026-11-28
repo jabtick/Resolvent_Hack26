@@ -28,7 +28,7 @@ export const Route = createFileRoute("/opp/$id")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.title} — NO FUTURE?` },
+          { title: `${loaderData.title} — EVOLVE` },
           { name: "description", content: loaderData.description.slice(0, 160) },
           { property: "og:title", content: `${loaderData.title} · ${loaderData.org}` },
           { property: "og:description", content: loaderData.description.slice(0, 160) },

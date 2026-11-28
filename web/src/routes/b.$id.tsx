@@ -24,10 +24,10 @@ export const Route = createFileRoute("/b/$id")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Значката я няма — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Значката я няма — EVOLVE" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = `${badgeShareTitle(loaderData)} — NO FUTURE?`;
+    const title = `${badgeShareTitle(loaderData)} — EVOLVE`;
     const description = `${loaderData.org} · ${loaderData.date}. Потвърдено от организатора.`;
     return {
       meta: [
@@ -69,7 +69,7 @@ function PublicBadge() {
           <>
             <BadgeHero b={b} />
             <p className="mt-8 text-center font-hand text-2xl">
-              Значките в NO FUTURE? се раздават само от организатора на събитието.
+              Значките в EVOLVE се раздават само от организатора на събитието.
             </p>
             <p className="mt-4 text-center">
               <Link

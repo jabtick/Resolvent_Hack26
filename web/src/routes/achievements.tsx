@@ -11,7 +11,7 @@ import { useMyBadges } from "@/lib/queries";
 
 export const Route = createFileRoute("/achievements")({
   head: () => ({
-    meta: [{ title: "Значки — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Значки — EVOLVE" }, { name: "robots", content: "noindex" }],
   }),
   component: Achievements,
 });

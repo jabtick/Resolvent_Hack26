@@ -192,10 +192,10 @@ describe("copying just the link", () => {
 
 describe("the saved picture's name", () => {
   it("is a png named after the event", () => {
-    expect(imageFileName(gold)).toBe("no-future-национална-олимпиада-по-математика.png");
+    expect(imageFileName(gold)).toBe("evolve-национална-олимпиада-по-математика.png");
   });
 
   it("falls back to the id when the title has nothing usable", () => {
-    expect(imageFileName({ ...gold, event: "!!!" })).toBe("no-future-b1.png");
+    expect(imageFileName({ ...gold, event: "!!!" })).toBe("evolve-b1.png");
   });
 });

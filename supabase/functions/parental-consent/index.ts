@@ -16,7 +16,7 @@
 //
 // Secrets (supabase secrets set ...):
 //   RESEND_API_KEY      email sending (resend.com); without it "request" answers 503.
-//   CONSENT_FROM_EMAIL  sender, e.g. "NO FUTURE? <consent@your-domain>" (domain verified in Resend).
+//   CONSENT_FROM_EMAIL  sender, e.g. "EVOLVE <consent@your-domain>" (domain verified in Resend).
 //   SITE_URL            the site's address for the link, e.g. https://<site>.netlify.app
 //
 // Deploy without JWT verification (the parent has no account; the publishable key is not a
@@ -71,9 +71,9 @@ async function sendEmail(to: string, childName: string, link: string) {
     body: JSON.stringify({
       from,
       to,
-      subject: `${childName} иска съгласието ви за профил в NO FUTURE?`,
+      subject: `${childName} иска съгласието ви за профил в EVOLVE`,
       html: `<p>Здравейте,</p>
-<p><b>${name}</b> си направи профил в NO FUTURE? — сайт за състезания, стипендии и стажове за ученици. Понеже е под 14 години, профилът е скрит, докато родител не даде съгласие.</p>
+<p><b>${name}</b> си направи профил в EVOLVE — сайт за състезания, стипендии и стажове за ученици. Понеже е под 14 години, профилът е скрит, докато родител не даде съгласие.</p>
 <p><a href="${link}">Вижте и отговорете тук</a></p>
 <p>Ако не познавате това дете, просто игнорирайте писмото.</p>`,
     }),

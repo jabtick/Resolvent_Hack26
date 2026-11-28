@@ -22,7 +22,7 @@ import { api } from "@/lib/api";
 import { useMyProfile } from "@/lib/queries";
 import { useTheme } from "@/lib/theme";
 
-const BRAND = "NO FUTURE?";
+const BRAND = "EVOLVE";
 
 export function Nav() {
   const { status, signOut } = useAccount();
@@ -43,8 +43,15 @@ export function Nav() {
   return (
     <header className="sticky top-0 z-30 border-b-[3px] border-ink bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link to="/" className="font-display text-3xl text-primary md:text-4xl">
-          {BRAND}
+        <Link to="/" aria-label={BRAND} className="shrink-0 transition-transform hover:-rotate-1">
+          {/* 960×284 source; width/height keep the layout from jumping while it loads. */}
+          <img
+            src="/logo.png"
+            alt={BRAND}
+            width={960}
+            height={284}
+            className="h-11 w-auto md:h-12"
+          />
         </Link>
         <div className="flex items-center gap-3">
           <Link

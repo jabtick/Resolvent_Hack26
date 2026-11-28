@@ -6,7 +6,7 @@ import { AuthPage, Field, SubmitButton, TextLink, useBusy } from "@/components/f
 import { validateEmail, validatePassword } from "@/lib/validators";
 
 export const Route = createFileRoute("/forgot")({
-  head: () => ({ meta: [{ title: "Нова парола — NO FUTURE?" }] }),
+  head: () => ({ meta: [{ title: "Нова парола — EVOLVE" }] }),
   component: Forgot,
 });
 

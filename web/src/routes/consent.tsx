@@ -14,7 +14,7 @@ export const Route = createFileRoute("/consent")({
   }),
   head: () => ({
     meta: [
-      { title: "Родителско съгласие — NO FUTURE?" },
+      { title: "Родителско съгласие — EVOLVE" },
       { name: "robots", content: "noindex" },
       // The token is in the URL: don't pass it on to other sites.
       { name: "referrer", content: "no-referrer" },
@@ -66,8 +66,8 @@ function ConsentPage() {
                 {child.data?.username && (
                   <span className="text-muted-foreground"> (@{child.data.username})</span>
                 )}{" "}
-                си направи профил в NO FUTURE? — сайт за състезания, стипендии и стажове за ученици
-                и студенти.
+                си направи профил в EVOLVE — сайт за състезания, стипендии и стажове за ученици и
+                студенти.
               </p>
               <p>
                 Детето е под 14 години, затова по закон профилът му е скрит, докато родител не даде

@@ -12,7 +12,7 @@ import { ORG_TYPE_LABEL } from "@/lib/auth";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [{ title: "Админ — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Админ — EVOLVE" }, { name: "robots", content: "noindex" }],
   }),
   component: Admin,
 });

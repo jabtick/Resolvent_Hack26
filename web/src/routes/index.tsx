@@ -22,12 +22,12 @@ import { useFeed, useMyProfile, useRecommended, useSavedIds, useToggleSaved } fr
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "NO FUTURE? — състезания, стипендии и стажове" },
+      { title: "EVOLVE — състезания, стипендии и стажове" },
       {
         name: "description",
         content: "Фийд с възможности за ученици и студенти. Търси, филтрирай, запазвай.",
       },
-      { property: "og:title", content: "NO FUTURE? — фийд с възможности" },
+      { property: "og:title", content: "EVOLVE — фийд с възможности" },
       {
         property: "og:description",
         content: "Състезания, стипендии, стажове и дни на отворени врати.",

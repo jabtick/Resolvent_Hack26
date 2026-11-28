@@ -25,7 +25,7 @@ import { isUnder14, validatePassword } from "@/lib/validators";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
-    meta: [{ title: "Настройки — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Настройки — EVOLVE" }, { name: "robots", content: "noindex" }],
   }),
   component: SettingsPage,
 });

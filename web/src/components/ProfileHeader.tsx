@@ -33,7 +33,7 @@ export function ProfileHeader({
     <div className="zine animate-in fade-in slide-in-from-bottom-3 overflow-hidden bg-card duration-500">
       <div className="relative min-h-36 border-b-[3px] border-ink bg-primary px-6 pb-6 pt-5">
         <p className="text-right font-display text-3xl text-primary-foreground md:text-4xl">
-          NO FUTURE?
+          EVOLVE
         </p>
         <div className="group absolute -bottom-12 left-6 h-24 w-24">
           <div className="relative grid h-full w-full place-items-center overflow-hidden rounded-full border-[4px] border-ink bg-secondary font-heavy text-4xl text-secondary-foreground shadow-brutal transition-transform duration-300 group-hover:-rotate-6">

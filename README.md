@@ -1,4 +1,4 @@
-# NO FUTURE? — Resolvent_Hack26
+# EVOLVE — Resolvent_Hack26
 
 A LinkedIn-style platform for school and university students, where competition achievements are proven by the organizers themselves. Built at Hackathon Burgas 26.
 

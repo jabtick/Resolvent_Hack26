@@ -20,7 +20,7 @@ import {
 
 export const Route = createFileRoute("/create-profile")({
   head: () => ({
-    meta: [{ title: "Твоят профил — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Твоят профил — EVOLVE" }, { name: "robots", content: "noindex" }],
   }),
   component: CreateProfile,
 });

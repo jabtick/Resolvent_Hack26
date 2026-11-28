@@ -6,7 +6,7 @@ import { useFeed, useSavedIds, useToggleSaved } from "@/lib/queries";
 
 export const Route = createFileRoute("/saved")({
   head: () => ({
-    meta: [{ title: "Запазени — NO FUTURE?" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Запазени — EVOLVE" }, { name: "robots", content: "noindex" }],
   }),
   component: Saved,
 });
