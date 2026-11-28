@@ -173,15 +173,6 @@ function Feed() {
                 </Link>
               </div>
             )}
-            <div className="zine space-y-2 bg-card p-4 text-sm">
-              <p className="font-hand text-2xl">във фийда</p>
-              {OPP_TYPES.map((t) => (
-                <p key={t} className="flex justify-between">
-                  <span>{OPP_TYPE_LABEL[t]}</span>
-                  <b>{all.filter((o) => o.type === t).length}</b>
-                </p>
-              ))}
-            </div>
           </div>
         </aside>
 
