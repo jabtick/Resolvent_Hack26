@@ -188,8 +188,6 @@ function Feed() {
         <main className="min-w-0">
           <h1 className="mb-6 font-heavy text-5xl leading-none md:text-6xl">
             НАМЕРИ СВОЯ <span className="ransom bg-primary">ШАНС</span>
-            <br />
-            ПРЕДИ <span className="font-hand text-primary">всички други</span>
           </h1>
 
           <div

@@ -162,7 +162,7 @@ function ProfileSettings({ me, email }: { me: MyProfile; email: string | null })
         {o && (
           <Row label="Проверка на организацията">
             {o.verificationStatus === "verified"
-              ? "потвърдена"
+              ? "проверена"
               : o.verificationStatus === "rejected"
                 ? "отказана"
                 : "чака проверка"}
@@ -322,8 +322,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
         <DialogHeader>
           <DialogTitle className="font-heavy text-3xl">ИЗТРИВАНЕ НА АКАУНТА</DialogTitle>
           <DialogDescription>
-            Профилът, постиженията и всичко, което си запазил(а), се изтриват завинаги. Това не може
-            да се върне.
+            Профилът, значките и запазените обяви се изтриват завинаги. Това не може да се върне.
           </DialogDescription>
         </DialogHeader>
         <label className="block text-sm font-bold">

@@ -46,7 +46,7 @@ export function OppDialog({ verified, editId, onClose }: Props) {
           <DialogDescription>
             {verified
               ? "Организацията ти е проверена — можеш да публикуваш."
-              : "Докато организацията не е проверена, обявите остават чернови."}
+              : "Организацията ти чака проверка. Дотогава обявите ти остават чернови."}
           </DialogDescription>
         </DialogHeader>
         {!editId ? (
@@ -162,7 +162,7 @@ function OppForm({
           />
         </label>
         <label className="block text-sm font-bold">
-          Краен срок
+          Край на записване
           <input
             name="deadlineAt"
             type="datetime-local"
