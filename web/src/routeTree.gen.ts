@@ -11,17 +11,21 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AchievementsRouteImport } from './routes/achievements'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CodeRouteImport } from './routes/code'
+import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as CreateProfileRouteImport } from './routes/create-profile'
 import { Route as ForgotRouteImport } from './routes/forgot'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as BIdRouteImport } from './routes/b.$id'
 import { Route as OppIdRouteImport } from './routes/opp.$id'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
@@ -36,6 +40,11 @@ const AchievementsRoute = AchievementsRouteImport.update({
   path: '/achievements',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
@@ -44,6 +53,11 @@ const CalendarRoute = CalendarRouteImport.update({
 const CodeRoute = CodeRouteImport.update({
   id: '/code',
   path: '/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsentRoute = ConsentRouteImport.update({
+  id: '/consent',
+  path: '/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreateProfileRoute = CreateProfileRouteImport.update({
@@ -64,6 +78,11 @@ const JoinRoute = JoinRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -91,6 +110,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BIdRoute = BIdRouteImport.update({
   id: '/b/$id',
   path: '/b/$id',
@@ -110,17 +134,21 @@ const UUsernameRoute = UUsernameRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/achievements': typeof AchievementsRoute
+  '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
   '/code': typeof CodeRoute
+  '/consent': typeof ConsentRoute
   '/create-profile': typeof CreateProfileRoute
   '/forgot': typeof ForgotRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/b/$id': typeof BIdRoute
   '/opp/$id': typeof OppIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -128,17 +156,21 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/achievements': typeof AchievementsRoute
+  '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
   '/code': typeof CodeRoute
+  '/consent': typeof ConsentRoute
   '/create-profile': typeof CreateProfileRoute
   '/forgot': typeof ForgotRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/b/$id': typeof BIdRoute
   '/opp/$id': typeof OppIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -147,17 +179,21 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/achievements': typeof AchievementsRoute
+  '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
   '/code': typeof CodeRoute
+  '/consent': typeof ConsentRoute
   '/create-profile': typeof CreateProfileRoute
   '/forgot': typeof ForgotRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/b/$id': typeof BIdRoute
   '/opp/$id': typeof OppIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -167,17 +203,21 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/achievements'
+    | '/admin'
     | '/calendar'
     | '/code'
+    | '/consent'
     | '/create-profile'
     | '/forgot'
     | '/join'
     | '/login'
+    | '/privacy'
     | '/profile'
     | '/robots.txt'
     | '/saved'
     | '/settings'
     | '/sitemap.xml'
+    | '/terms'
     | '/b/$id'
     | '/opp/$id'
     | '/u/$username'
@@ -185,17 +225,21 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/achievements'
+    | '/admin'
     | '/calendar'
     | '/code'
+    | '/consent'
     | '/create-profile'
     | '/forgot'
     | '/join'
     | '/login'
+    | '/privacy'
     | '/profile'
     | '/robots.txt'
     | '/saved'
     | '/settings'
     | '/sitemap.xml'
+    | '/terms'
     | '/b/$id'
     | '/opp/$id'
     | '/u/$username'
@@ -203,17 +247,21 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/achievements'
+    | '/admin'
     | '/calendar'
     | '/code'
+    | '/consent'
     | '/create-profile'
     | '/forgot'
     | '/join'
     | '/login'
+    | '/privacy'
     | '/profile'
     | '/robots.txt'
     | '/saved'
     | '/settings'
     | '/sitemap.xml'
+    | '/terms'
     | '/b/$id'
     | '/opp/$id'
     | '/u/$username'
@@ -222,17 +270,21 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AchievementsRoute: typeof AchievementsRoute
+  AdminRoute: typeof AdminRoute
   CalendarRoute: typeof CalendarRoute
   CodeRoute: typeof CodeRoute
+  ConsentRoute: typeof ConsentRoute
   CreateProfileRoute: typeof CreateProfileRoute
   ForgotRoute: typeof ForgotRoute
   JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SavedRoute: typeof SavedRoute
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
   BIdRoute: typeof BIdRoute
   OppIdRoute: typeof OppIdRoute
   UUsernameRoute: typeof UUsernameRoute
@@ -254,6 +306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AchievementsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/calendar': {
       id: '/calendar'
       path: '/calendar'
@@ -266,6 +325,13 @@ declare module '@tanstack/react-router' {
       path: '/code'
       fullPath: '/code'
       preLoaderRoute: typeof CodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consent': {
+      id: '/consent'
+      path: '/consent'
+      fullPath: '/consent'
+      preLoaderRoute: typeof ConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create-profile': {
@@ -294,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -331,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/b/$id': {
       id: '/b/$id'
       path: '/b/$id'
@@ -358,17 +438,21 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AchievementsRoute: AchievementsRoute,
+  AdminRoute: AdminRoute,
   CalendarRoute: CalendarRoute,
   CodeRoute: CodeRoute,
+  ConsentRoute: ConsentRoute,
   CreateProfileRoute: CreateProfileRoute,
   ForgotRoute: ForgotRoute,
   JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SavedRoute: SavedRoute,
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
   BIdRoute: BIdRoute,
   OppIdRoute: OppIdRoute,
   UUsernameRoute: UUsernameRoute,

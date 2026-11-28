@@ -7,6 +7,7 @@ import {
   colorFor,
   createOppsApi,
   formatDeadline,
+  formatWhen,
   formatStatus,
   hostOf,
   isOngoing,
@@ -205,6 +206,9 @@ describe("saved", () => {
 
 it("formatting helpers", () => {
   const now = new Date("2026-12-01T00:00:00Z");
+  expect(formatWhen(new Date(2026, 10, 20, 23, 59), now)).toBe("20.11 23:59");
+  expect(formatWhen(new Date(2026, 10, 27), now)).toBe("27.11"); // whole day: no time
+  expect(formatWhen(new Date(2027, 0, 5, 9, 0), now)).toBe("05.01.2027 09:00");
   expect(formatDeadline(null, now)).toBe("без срок");
   expect(formatDeadline("2026-11-01T00:00:00Z", now)).toBe("изтекъл");
   expect(formatDeadline("2026-12-20T12:00:00Z", now)).toBe("до 20 дек");

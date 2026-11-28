@@ -5,6 +5,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { useAccount } from "@/components/AccountProvider";
+import { ConsentRequest } from "@/components/ConsentRequest";
 import { Field, useBusy } from "@/components/forms";
 import { Nav } from "@/components/Nav";
 import {
@@ -187,9 +188,13 @@ function ProfileSettings({ me, email }: { me: MyProfile; email: string | null })
               : "Само ти виждаш профила си. Линкът към него не работи за другите."}
           </p>
           {hiddenForAge && (
-            <p className="zine mt-3 bg-accent p-3 text-sm text-accent-foreground">
-              Под 14 г.: профилът остава скрит, докато родител не даде съгласие.
-            </p>
+            <div className="zine mt-3 space-y-3 bg-accent p-3 text-accent-foreground">
+              <p className="text-sm">
+                Под 14 г.: профилът остава скрит, докато родител не даде съгласие. Въведи имейла му
+                и ще му пратим линк.
+              </p>
+              <ConsentRequest />
+            </div>
           )}
         </div>
       )}
@@ -291,6 +296,14 @@ function DataSettings({ me }: { me: MyProfile }) {
       )}
       <p className="text-muted-foreground">
         Изтриването на акаунта маха профила, значките и запазените обяви завинаги.
+      </p>
+      <p className="flex flex-wrap gap-x-4">
+        <Link to="/terms" className="font-bold underline">
+          Условия за ползване
+        </Link>
+        <Link to="/privacy" className="font-bold underline">
+          Политика за личните данни
+        </Link>
       </p>
     </div>
   );

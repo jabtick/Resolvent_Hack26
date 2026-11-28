@@ -31,6 +31,7 @@ export function buildRobots(origin: string): string {
     "Disallow: /settings",
     "Disallow: /saved",
     "Disallow: /achievements",
+    "Disallow: /admin",
     "",
     `Sitemap: ${o}/sitemap.xml`,
     "",

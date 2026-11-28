@@ -33,3 +33,11 @@ describe("signed in", () => {
   }
   it("settings stays", () => expect(authRedirect("signedIn", "/settings")).toBeNull());
 });
+
+describe("open pages stay in every state", () => {
+  for (const s of ["signedOut", "awaitingCode", "needsProfile", "signedIn"] as const) {
+    for (const p of ["/consent", "/terms", "/privacy/"]) {
+      it(`${s} ${p}`, () => expect(authRedirect(s, p)).toBeNull());
+    }
+  }
+});

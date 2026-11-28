@@ -167,6 +167,21 @@ export function colorFor(id: string): OppColor {
 
 const MONTHS = ["яну", "фев", "мар", "апр", "май", "юни", "юли", "авг", "сеп", "окт", "ное", "дек"];
 
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * A date the way the calendar and the opportunity page show it: "20.11 23:59". No time for
+ * whole-day dates; the year only when it isn't this year ("20.11.2027").
+ */
+export function formatWhen(d: Date, now = new Date()): string {
+  const year = d.getFullYear() === now.getFullYear() ? "" : `.${d.getFullYear()}`;
+  const time =
+    d.getHours() === 0 && d.getMinutes() === 0
+      ? ""
+      : ` ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}${year}${time}`;
+}
+
 /** "до 20 дек", "изтекъл", or "без срок". */
 export function formatDeadline(iso: string | null, now = new Date()): string {
   if (!iso) return "без срок";

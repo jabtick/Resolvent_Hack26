@@ -12,6 +12,7 @@ import { OppDialog } from "@/components/OppDialog";
 import { Calendar } from "@/components/ui/calendar";
 import {
   daysOf,
+  formatWhen,
   markDates,
   OPP_TYPE_LABEL,
   OPP_TYPES,
@@ -41,19 +42,7 @@ type Entry = { opp: Opp; deadline: Date | null; start: Date | null; end: Date | 
 type Row = Entry & { at: Date; kind: "deadline" | "run" };
 
 const dayFmt = new Intl.DateTimeFormat("bg-BG", { weekday: "long", day: "numeric", month: "long" });
-const pad = (n: number) => String(n).padStart(2, "0");
-/**
- * "20.11 23:59" — the same in every browser. No time for whole-day dates; the year only
- * when it isn't this year ("20.11.2027").
- */
-const when = (d: Date) => {
-  const year = d.getFullYear() === new Date().getFullYear() ? "" : `.${d.getFullYear()}`;
-  const time =
-    d.getHours() === 0 && d.getMinutes() === 0
-      ? ""
-      : ` ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}${year}${time}`;
-};
+const when = (d: Date) => formatWhen(d);
 
 function CalendarPage() {
   const { status } = useAccount();
@@ -286,7 +275,7 @@ function CalendarPage() {
                         return (
                           <span
                             key={kind}
-                            // The date that placed the card here stands out; past dates fade.
+                            // The date that put the card in the list is pink; the other one is grey.
                             className={kind === e.kind ? "text-primary" : "text-muted-foreground"}
                           >
                             {text}

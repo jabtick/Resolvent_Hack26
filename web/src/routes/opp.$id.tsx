@@ -15,7 +15,7 @@ import { useAccount } from "@/components/AccountProvider";
 import { Nav } from "@/components/Nav";
 import { bg } from "@/components/OppCard";
 import { api } from "@/lib/api";
-import { formatDeadline, isOngoing, OPP_TYPE_LABEL, placeOf } from "@/lib/opps";
+import { formatWhen, isOngoing, OPP_TYPE_LABEL, periodOf, placeOf } from "@/lib/opps";
 import { useSavedIds, useToggleSaved } from "@/lib/queries";
 
 export const Route = createFileRoute("/opp/$id")({
@@ -38,12 +38,6 @@ export const Route = createFileRoute("/opp/$id")({
   component: Detail,
 });
 
-const dateFmt = new Intl.DateTimeFormat("bg-BG", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
 function Detail() {
   const o = Route.useLoaderData();
   const { status } = useAccount();
@@ -52,14 +46,21 @@ function Detail() {
   const toggle = useToggleSaved();
   const isSaved = saved.data?.has(o.id) ?? false;
 
+  // Same labels and date format as the calendar.
+  const deadline = o.deadlineAt ? new Date(o.deadlineAt) : null;
+  const period = o.startsAt ? periodOf(o) : null;
+  const multiDay = period != null && period.from.toDateString() !== period.to.toDateString();
   const facts = [
     ...(isOngoing(o) ? [{ i: <Radio />, l: "Статус", v: "Тече сега" }] : []),
-    { i: <Clock />, l: "Срок", v: formatDeadline(o.deadlineAt) },
     {
-      i: <CalendarDays />,
-      l: "Начало",
-      v: o.startsAt ? dateFmt.format(new Date(o.startsAt)) : "—",
+      i: <Clock />,
+      l: "Край на записване",
+      v: deadline
+        ? `${formatWhen(deadline)}${deadline < new Date() ? " (изтекъл)" : ""}`
+        : "без срок",
     },
+    { i: <CalendarDays />, l: "Начало на събитие", v: period ? formatWhen(period.from) : "—" },
+    ...(multiDay ? [{ i: <CalendarDays />, l: "Край на събитие", v: formatWhen(period.to) }] : []),
     { i: <MapPin />, l: "Къде", v: placeOf(o) },
     { i: <Globe />, l: "Онлайн", v: o.online ? "Да" : "Не" },
   ];
