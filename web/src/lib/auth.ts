@@ -234,6 +234,37 @@ export function createAuthApi(db: Db) {
         return statusAfterSignIn();
       }),
 
+    /** The signed-in account's email, or null. */
+    async myEmail(): Promise<string | null> {
+      const { data } = await db.auth.getSession();
+      return data.session?.user.email ?? null;
+    },
+
+    /**
+     * New password while signed in. The current password is checked first, so someone at an
+     * unlocked computer can't take over the account.
+     */
+    changePassword: (current: string, next: string) =>
+      guard(async () => {
+        const { data } = await db.auth.getSession();
+        const email = data.session?.user.email;
+        if (!email) throw new AppError("Влез отново и опитай пак.");
+        const check = await db.auth.signInWithPassword({ email, password: current });
+        if (check.error) {
+          if (check.error.code === "invalid_credentials") {
+            throw new AppError("Сегашната парола не е вярна.");
+          }
+          throw check.error;
+        }
+        const { error } = await db.auth.updateUser({ password: next });
+        if (error) {
+          if (error.code === "same_password") {
+            throw new AppError("Новата парола трябва да е различна от сегашната.");
+          }
+          throw error;
+        }
+      }),
+
     /** Never throws: the local session is dropped even if the server can't be reached. */
     async signOut(): Promise<void> {
       try {

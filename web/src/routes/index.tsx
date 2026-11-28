@@ -64,9 +64,9 @@ function Feed() {
   const toggle = useToggleSaved();
   const me = useMyProfile();
   const rec = useRecommended();
-  // Students see "For you" first; everyone can switch to the whole feed.
+  // Everyone starts on the whole feed; students can switch to "For you" (the second tab).
   const canRecommend = status === "signedIn" && me.data?.type === "student";
-  const [view, setView] = useState<"foryou" | "all">("foryou");
+  const [view, setView] = useState<"foryou" | "all">("all");
   const forYou = canRecommend && view === "foryou";
 
   const [q, setQ] = useState("");
@@ -298,8 +298,8 @@ function Feed() {
             <div className="mt-2 flex gap-2" role="tablist" aria-label="Какво да показвам">
               {(
                 [
-                  ["foryou", "ЗА ТЕБ"],
                   ["all", "ВСИЧКИ"],
+                  ["foryou", "ЗА ТЕБ"],
                 ] as const
               ).map(([v, label]) => (
                 <button
