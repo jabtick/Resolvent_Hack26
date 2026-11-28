@@ -7,7 +7,6 @@ import {
   LogIn,
   LogOut,
   Menu,
-  Palette,
   Settings,
   User,
 } from "lucide-react";
@@ -15,14 +14,15 @@ import { useState } from "react";
 
 import { useAccount } from "@/components/AccountProvider";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { THEMES, useTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 
 const BRAND = "NO FUTURE?";
 
 export function Nav() {
   const { status, signOut } = useAccount();
   const signedIn = status === "signedIn";
-  const [theme, setTheme] = useTheme();
+  // The theme is changed only in /settings; calling the hook here applies the saved one on every page.
+  useTheme();
   const [open, setOpen] = useState(false);
   const item =
     "jitter flex items-center gap-3 border-[3px] border-ink bg-card px-4 py-3 font-heavy text-2xl transition-colors hover:bg-accent [&.active]:bg-primary [&.active]:text-primary-foreground";
@@ -100,23 +100,6 @@ export function Nav() {
                   </Link>
                 )}
               </nav>
-              <div className="mt-8">
-                <p className="mb-2 flex items-center gap-2 font-hand text-2xl">
-                  <Palette className="h-5 w-5" />
-                  промени темата
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {THEMES.map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => setTheme(t.id)}
-                      className={`border-[3px] border-ink py-2 font-heavy text-lg transition-colors ${theme === t.id ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </SheetContent>
           </Sheet>
         </div>

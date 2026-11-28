@@ -35,9 +35,9 @@ function SettingsPage() {
         <h1 className="font-heavy text-6xl">НАСТРОЙКИ</h1>
         <section className="zine bg-card p-5">
           <h2 className="mb-3 font-heavy text-3xl">
-            <span className="ransom">ВИЗИЯ</span>
+            <span className="ransom">ТЕМА</span>
           </h2>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {THEMES.map((t) => (
               <button
                 key={t.id}
