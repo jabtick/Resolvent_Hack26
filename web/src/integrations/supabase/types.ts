@@ -128,6 +128,98 @@ export type Database = {
           },
         ];
       };
+      follows: {
+        Row: {
+          created_at: string;
+          follower_id: string;
+          organizer_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          follower_id: string;
+          organizer_id: string;
+        };
+        Update: {
+          created_at?: string;
+          follower_id?: string;
+          organizer_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "follows_follower_id_fkey";
+            columns: ["follower_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "follows_follower_id_fkey";
+            columns: ["follower_id"];
+            isOneToOne: false;
+            referencedRelation: "public_organizers";
+            referencedColumns: ["profile_id"];
+          },
+          {
+            foreignKeyName: "follows_organizer_id_fkey";
+            columns: ["organizer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "follows_organizer_id_fkey";
+            columns: ["organizer_id"];
+            isOneToOne: false;
+            referencedRelation: "public_organizers";
+            referencedColumns: ["profile_id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          created_at: string;
+          id: number;
+          kind: Database["public"]["Enums"]["notification_kind"];
+          link: string | null;
+          profile_id: string;
+          read_at: string | null;
+          title: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: never;
+          kind: Database["public"]["Enums"]["notification_kind"];
+          link?: string | null;
+          profile_id: string;
+          read_at?: string | null;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          kind?: Database["public"]["Enums"]["notification_kind"];
+          link?: string | null;
+          profile_id?: string;
+          read_at?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notifications_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "public_organizers";
+            referencedColumns: ["profile_id"];
+          },
+        ];
+      };
       opportunities: {
         Row: {
           audience: Database["public"]["Enums"]["audience"];
@@ -544,6 +636,7 @@ export type Database = {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: boolean;
       };
+      follower_count: { Args: { p_organizer: string }; Returns: number };
       is_admin: { Args: never; Returns: boolean };
       my_opportunity_stats: {
         Args: never;
@@ -565,11 +658,20 @@ export type Database = {
           urgency: number;
         }[];
       };
+      upload_results: {
+        Args: { p_opportunity_id: string; p_rows: Json };
+        Returns: {
+          badges: number;
+          matched: number;
+          total: number;
+        }[];
+      };
     };
     Enums: {
       account_type: "student" | "organizer";
       audience: "school" | "university" | "both";
       gender: "male" | "female" | "other" | "prefer_not_to_say";
+      notification_kind: "badge" | "new_opportunity";
       opportunity_source: "organizer" | "scraper";
       opportunity_status: "draft" | "published" | "archived";
       opportunity_type:
@@ -701,6 +803,7 @@ export const Constants = {
       account_type: ["student", "organizer"],
       audience: ["school", "university", "both"],
       gender: ["male", "female", "other", "prefer_not_to_say"],
+      notification_kind: ["badge", "new_opportunity"],
       opportunity_source: ["organizer", "scraper"],
       opportunity_status: ["draft", "published", "archived"],
       opportunity_type: [
