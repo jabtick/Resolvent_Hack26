@@ -43,6 +43,12 @@ python build_db.py            # normalizes every raw file and checks the DB rule
 | `mon_calendar_2026_2027` | [МОН/СМБ calendar plan 2026/27 (PDF)](https://infos.infosbg.com/files/Documents/2026-2027/Kalendaren_plan-2026-2027.pdf), transcribed by hand | math, IT and linguistics olympiads (one row per round), national and regional competitions, international olympiads; only events open to 8.–12. клас and not already in `infos_calendar` |
 | `dzhon_atanasov_2026`, `acts_2027_1`, `amcham_hackathon_2026`, `svishtov_hackathon_2026`, `hack_smart_sofia_2026`, `gate_deepmind_scholarships`, `liberhack`, `code_burgas_2027`, `petya_dubarova_2026` | the event's own page | single events |
 
+`mon_olympiads_2026_2027` comes from the МОН order with all schedules for 2026/27
+([РД09-3344/31.08.2026, PDF](https://www.mon.bg/nfs/2026/08/6-zapoved-grafik-uons-2026-2027-31082026.pdf)):
+every subject olympiad not already covered (Bulgarian, 6 foreign languages, AI, philosophy, history, geography,
+civics, physics, astronomy, chemistry, biology, technical drawing), one row per round, plus the national
+competitions (physics, chemistry, sciences, finance, languages, theatre, music, fine art) and a few vocational ones.
+
 Scholarships from smaller organisations (one file each): `insait_explorer` (INSAIT EXPLORER, for 12th graders),
 `electrohold` (school competition with scholarships + M.O.V.E. for students), `aubg_scholarships_2027` (AUBG,
 fall 2027 intake), `dbu_cee_fellowship` (DBU, Germany), `kozloduy_npp_scholarships` (АЕЦ „Козлодуй“),
