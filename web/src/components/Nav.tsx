@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   Award,
@@ -8,12 +9,14 @@ import {
   LogOut,
   Menu,
   Settings,
+  ShieldCheck,
   User,
 } from "lucide-react";
 import { useState } from "react";
 
 import { useAccount } from "@/components/AccountProvider";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { api } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 
 const BRAND = "NO FUTURE?";
@@ -21,6 +24,13 @@ const BRAND = "NO FUTURE?";
 export function Nav() {
   const { status, signOut } = useAccount();
   const signedIn = status === "signedIn";
+  // Only to show the link; the database refuses admin actions for everyone else.
+  const isAdmin = useQuery({
+    queryKey: ["isAdmin", status],
+    queryFn: api.admin.isAdmin,
+    enabled: signedIn,
+    staleTime: 5 * 60_000,
+  });
   // The theme is changed only in /settings; calling the hook here applies the saved one on every page.
   useTheme();
   const [open, setOpen] = useState(false);
@@ -79,6 +89,12 @@ export function Nav() {
                       <Bookmark />
                       Запазени
                     </Link>
+                    {isAdmin.data && (
+                      <Link to="/admin" className={item}>
+                        <ShieldCheck />
+                        Админ
+                      </Link>
+                    )}
                     <Link to="/settings" className={item}>
                       <Settings />
                       Настройки

@@ -2,6 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
 import { createAchievementsApi } from "./achievements";
+import { createAdminApi } from "./admin";
 import { createAuthApi } from "./auth";
 import { createConsentApi } from "./consent";
 import { createOppsApi } from "./opps";
@@ -13,4 +14,5 @@ export const api = {
   opps: createOppsApi(supabase),
   achievements: createAchievementsApi(supabase),
   consent: createConsentApi(supabase),
+  admin: createAdminApi(supabase),
 };
