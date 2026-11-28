@@ -89,7 +89,7 @@ function PublicProfile() {
               avatarUrl={p.avatarUrl}
             />
             <Section title="ЗА МЕН" text={p.bio} />
-            {p.school && <Section title="УЧИЛИЩЕ" text={p.school} />}
+            {p.school && <Section title="УЧИ В" text={p.school} />}
             {badges.length > 0 && (
               <section>
                 <h2 className="mb-4 font-heavy text-3xl">

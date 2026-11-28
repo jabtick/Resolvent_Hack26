@@ -14,7 +14,7 @@ export type AccountType = "student" | "organizer";
 export type OrgType = "school" | "university" | "ngo" | "company" | "public_body";
 
 export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
-  student: "ученик",
+  student: "ученик / студент",
   organizer: "организатор",
 };
 

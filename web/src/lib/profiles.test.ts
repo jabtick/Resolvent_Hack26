@@ -4,6 +4,7 @@ import { fakeClient, FakeServer, fakeUid, json, pgError } from "@/test/fakeSupab
 
 import {
   createProfilesApi,
+  atUniversity,
   initialsOf,
   MAX_INTERESTS,
   publicProfileUrl,
@@ -237,6 +238,13 @@ describe("interests", () => {
     expect(rows).toHaveLength(MAX_INTERESTS);
     expect(rows.every((r) => Number.isInteger(r.tag_id) && r.tag_id > 0)).toBe(true);
   });
+});
+
+it("university students have no grade; a pupil without a grade yet stays a pupil", () => {
+  expect(atUniversity({ grade: null, school: "СУ „Св. Климент Охридски“" })).toBe(true);
+  expect(atUniversity({ grade: 11, school: "ПМГ Бургас" })).toBe(false);
+  expect(atUniversity({ grade: null, school: null })).toBe(false);
+  expect(atUniversity({ grade: null, school: "  " })).toBe(false);
 });
 
 it("initials and link", () => {

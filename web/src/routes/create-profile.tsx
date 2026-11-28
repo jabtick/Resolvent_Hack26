@@ -77,7 +77,7 @@ function CreateProfile() {
             onClick={() => setType(t)}
             className={`border-[3px] border-ink px-3 py-1 font-heavy text-lg transition-colors ${type === t ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}
           >
-            {t === "student" ? "Ученик" : "Организатор"}
+            {t === "student" ? "Ученик / студент" : "Организатор"}
           </button>
         ))}
       </div>

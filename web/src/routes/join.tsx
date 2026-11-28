@@ -12,7 +12,10 @@ export const Route = createFileRoute("/join")({
   head: () => ({
     meta: [
       { title: "Регистрация — NO FUTURE?" },
-      { name: "description", content: "Ученик или организатор — избери страна и направи профил." },
+      {
+        name: "description",
+        content: "Ученик, студент или организатор — избери страна и направи профил.",
+      },
     ],
   }),
   component: Join,
