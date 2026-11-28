@@ -191,6 +191,41 @@ describe("password reset", () => {
   });
 });
 
+describe("change password (signed in)", () => {
+  it("checks the current password, then sets the new one", async () => {
+    const { server, auth } = setup();
+    await auth.signIn("petya@example.com", "abcdefghi1");
+    expect(await auth.myEmail()).toBe("petya@example.com");
+    await auth.changePassword("abcdefghi1", "novaparola2");
+    const put = server.requests.find(
+      (r) => r.method === "PUT" && r.url.pathname === "/auth/v1/user",
+    );
+    expect(put?.body).toMatchObject({ password: "novaparola2" });
+  });
+  it("a wrong current password changes nothing", async () => {
+    const { server, auth } = setup();
+    await auth.signIn("petya@example.com", "abcdefghi1");
+    server.on("POST /auth/v1/token", () => authError("invalid_credentials"));
+    await expect(auth.changePassword("greshna", "novaparola2")).rejects.toThrow(
+      "Сегашната парола не е вярна.",
+    );
+    expect(server.requests.some((r) => r.method === "PUT")).toBe(false);
+    expect(await auth.currentUserId()).not.toBeNull(); // still signed in
+  });
+  it("the same password again is refused clearly", async () => {
+    const { server, auth } = setup();
+    await auth.signIn("petya@example.com", "abcdefghi1");
+    server.on("PUT /auth/v1/user", () => authError("same_password", 422));
+    await expect(auth.changePassword("abcdefghi1", "abcdefghi1")).rejects.toThrow(
+      "Новата парола трябва да е различна от сегашната.",
+    );
+  });
+  it("signed out: asks to sign in", async () => {
+    const { auth } = setup();
+    await expect(auth.changePassword("a", "b")).rejects.toThrow("Влез отново");
+  });
+});
+
 describe("never-throwing calls", () => {
   it("sign out, even when the server refuses", async () => {
     const { server, auth } = setup();
