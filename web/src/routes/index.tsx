@@ -136,7 +136,7 @@ function Feed() {
       <Nav />
       <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-20 pt-8 lg:grid-cols-[220px_1fr_260px]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-4">
+          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] space-y-4 overflow-y-auto overscroll-contain pb-2 pr-2 [scrollbar-width:thin]">
             {status === "signedIn" && me.data ? (
               <div className="zine bg-card p-4 text-center">
                 <div className="mx-auto mb-2 grid h-16 w-16 place-items-center overflow-hidden rounded-full border-[3px] border-ink bg-secondary font-heavy text-2xl text-secondary-foreground">
@@ -150,10 +150,10 @@ function Feed() {
                     initialsOf(me.data.displayName)
                   )}
                 </div>
-                <p className="font-heavy text-2xl">
+                <p className="break-words font-heavy text-2xl leading-tight">
                   {me.data.organizer?.orgName ?? me.data.displayName}
                 </p>
-                <p className="text-xs text-muted-foreground">@{me.data.username}</p>
+                <p className="truncate text-xs text-muted-foreground">@{me.data.username}</p>
                 <Link
                   to="/profile"
                   className="jitter mt-3 block border-[3px] border-ink py-1 font-heavy text-lg"
@@ -380,10 +380,10 @@ function Feed() {
         </main>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-4">
+          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] space-y-4 overflow-y-auto overscroll-contain pb-2 pr-2 [scrollbar-width:thin]">
             <div className="zine bg-card p-4">
-              <p className="mb-3 flex items-center gap-2 font-heavy text-2xl">
-                <Flame className="text-primary" />
+              <p className="mb-3 flex items-center gap-2 font-heavy text-xl xl:text-2xl">
+                <Flame className="shrink-0 text-primary" />
                 СКОРО ИЗТИЧАТ
               </p>
               {soon.length ? (
@@ -394,8 +394,10 @@ function Feed() {
                     params={{ id: o.id }}
                     className="block border-b-2 border-dashed border-ink py-2 transition-colors last:border-0 hover:text-primary"
                   >
-                    <p className="font-bold leading-tight">{o.title}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="line-clamp-3 text-sm font-bold leading-snug" title={o.title}>
+                      {o.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
                       {o.org} · {formatStatus(o)}
                     </p>
                   </Link>
@@ -404,10 +406,23 @@ function Feed() {
                 <p className="text-sm text-muted-foreground">Няма срокове скоро.</p>
               )}
             </div>
-            <Link to="/join" className="zine-pink jitter block bg-ink p-4 text-paper">
-              <p className="font-heavy text-2xl">ИМАШ ВЪЗМОЖНОСТ ЗА ДРУГИТЕ?</p>
-              <p className="text-sm">Публикувай я като организатор →</p>
-            </Link>
+            {/* Signed-in students can't become organizers from here, so they don't see it;
+                organizers go straight to their dashboard. */}
+            {(status !== "signedIn" || me.data?.type === "organizer") && (
+              <Link
+                to={status === "signedIn" ? "/dashboard" : "/join"}
+                className="zine-pink jitter block bg-ink p-4 text-paper"
+              >
+                <p className="font-heavy text-xl leading-tight xl:text-2xl">
+                  ИМАШ ВЪЗМОЖНОСТ ЗА ДРУГИТЕ?
+                </p>
+                <p className="mt-1 text-sm">
+                  {status === "signedIn"
+                    ? "Добави обява от таблото →"
+                    : "Публикувай я като организатор →"}
+                </p>
+              </Link>
+            )}
           </div>
         </aside>
       </div>
