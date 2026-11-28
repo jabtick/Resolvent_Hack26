@@ -518,10 +518,33 @@ export type Database = {
       };
     };
     Functions: {
+      admin_list_organizers: {
+        Args: { p_status?: Database["public"]["Enums"]["verification_status"] };
+        Returns: {
+          created_at: string;
+          display_name: string;
+          email: string;
+          org_name: string;
+          org_type: Database["public"]["Enums"]["org_type"];
+          profile_id: string;
+          username: string;
+          verification_status: Database["public"]["Enums"]["verification_status"];
+          verified_at: string;
+          website: string;
+        }[];
+      };
+      admin_set_verification: {
+        Args: {
+          p_profile_id: string;
+          p_status: Database["public"]["Enums"]["verification_status"];
+        };
+        Returns: undefined;
+      };
       check_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: boolean;
       };
+      is_admin: { Args: never; Returns: boolean };
       my_opportunity_stats: {
         Args: never;
         Returns: {
