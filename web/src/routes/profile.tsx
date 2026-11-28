@@ -181,7 +181,10 @@ function Body({
         </div>
         {hiddenForAge && (
           <p className="zine mt-4 bg-accent p-3 text-sm text-accent-foreground">
-            Под 14 г.: профилът остава скрит, докато родител не даде съгласие.
+            Под 14 г.: профилът остава скрит, докато родител не даде съгласие.{" "}
+            <Link to="/settings" className="font-bold underline">
+              Поискай съгласие
+            </Link>
           </p>
         )}
       </ProfileHeader>

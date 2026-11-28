@@ -6,9 +6,16 @@ const AUTH_ONLY = new Set(["/login", "/join", "/code", "/create-profile", "/forg
 /** Pages that need an account with a profile. */
 const PRIVATE = new Set(["/profile", "/settings", "/saved", "/achievements"]);
 
+/**
+ * Pages anyone may open in any account state: a parent's consent link (often opened in
+ * the child's browser) and the legal texts (linked from the sign-up form).
+ */
+const OPEN = new Set(["/consent", "/terms", "/privacy"]);
+
 /** Where to send someone, given their account state. Null = stay. */
 export function authRedirect(status: AccountStatus, path: string): string | null {
   const p = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  if (OPEN.has(p)) return null;
   switch (status) {
     case "signedOut":
       if (PRIVATE.has(p)) return "/login";

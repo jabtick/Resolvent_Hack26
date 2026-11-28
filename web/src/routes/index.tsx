@@ -94,9 +94,10 @@ function Feed() {
     };
   }, [open]);
 
-  const recs = rec.data ?? [];
+  // `?? []` would make a new array on every render and redo every filter below.
+  const recs = useMemo(() => rec.data ?? [], [rec.data]);
   const whyById = useMemo(() => new Map(recs.map((r) => [r.opp.id, r.why])), [recs]);
-  const all = feed.data ?? [];
+  const all = useMemo(() => feed.data ?? [], [feed.data]);
   // Themes only: grade groups and "За студенти" are under "за кого?" instead.
   const allTags = useMemo(
     () =>
