@@ -5,6 +5,7 @@ import { authRedirect } from "./redirect";
 describe("signed out", () => {
   it("private → login", () => expect(authRedirect("signedOut", "/profile")).toBe("/login"));
   it("saved → login", () => expect(authRedirect("signedOut", "/saved")).toBe("/login"));
+  it("dashboard → login", () => expect(authRedirect("signedOut", "/dashboard")).toBe("/login"));
   it("trailing slash", () => expect(authRedirect("signedOut", "/settings/")).toBe("/login"));
   it("public profile stays", () => expect(authRedirect("signedOut", "/u/ivan")).toBeNull());
   it("feed stays", () => expect(authRedirect("signedOut", "/")).toBeNull());

@@ -4,7 +4,11 @@ import type { AccountStatus } from "./auth";
 const AUTH_ONLY = new Set(["/login", "/join", "/code", "/create-profile", "/forgot"]);
 
 /** Pages that need an account with a profile. */
+<<<<<<< Updated upstream
 const PRIVATE = new Set(["/profile", "/settings", "/saved", "/achievements", "/admin"]);
+=======
+const PRIVATE = new Set(["/profile", "/settings", "/saved", "/achievements", "/dashboard"]);
+>>>>>>> Stashed changes
 
 /**
  * Pages anyone may open in any account state: a parent's consent link (often opened in

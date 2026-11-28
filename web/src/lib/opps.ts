@@ -111,6 +111,19 @@ export type OppStat = {
   title: string;
   status: "draft" | "published" | "archived";
   saves: number;
+  /** Null only if the item couldn't be read back (shouldn't happen for own items). */
+  type: OppType | null;
+  deadlineAt: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+};
+
+type DateRow = {
+  id: string;
+  type: OppType;
+  deadline_at: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
 };
 
 export type NewOpp = {
@@ -452,17 +465,37 @@ export function createOppsApi(db: Db) {
         return toOpps((data ?? []) as unknown as Row[]);
       }),
 
-    /** Dashboard numbers for the signed-in organizer: saves per own item. */
+    /**
+     * Dashboard numbers for the signed-in organizer: saves per own item, plus each item's
+     * type and dates (an organizer may read all their own rows, drafts too).
+     */
     myStats: () =>
       guard(async (): Promise<OppStat[]> => {
         const { data, error } = await db.rpc("my_opportunity_stats");
         if (error) throw error;
-        return (data ?? []).map((r) => ({
-          id: r.opportunity_id,
-          title: r.title,
-          status: r.status,
-          saves: Number(r.saves),
-        }));
+        const me = await uid();
+        const dates = new Map<string, DateRow>();
+        if (me && data?.length) {
+          const res = await db
+            .from("opportunities")
+            .select("id, type, deadline_at, starts_at, ends_at")
+            .eq("organizer_id", me);
+          if (res.error) throw res.error;
+          for (const r of (res.data ?? []) as DateRow[]) dates.set(r.id, r);
+        }
+        return (data ?? []).map((r) => {
+          const d = dates.get(r.opportunity_id);
+          return {
+            id: r.opportunity_id,
+            title: r.title,
+            status: r.status,
+            saves: Number(r.saves),
+            type: d?.type ?? null,
+            deadlineAt: d?.deadline_at ?? null,
+            startsAt: d?.starts_at ?? null,
+            endsAt: d?.ends_at ?? null,
+          };
+        });
       }),
 
     /**

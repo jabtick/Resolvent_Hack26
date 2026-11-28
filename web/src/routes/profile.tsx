@@ -1,13 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Pencil, Share2, Trash2 } from "lucide-react";
+import { Pencil, Share2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { inputClass, useBusy } from "@/components/forms";
 import { InterestPicker } from "@/components/InterestPicker";
 import { Nav } from "@/components/Nav";
-import { OppDialog } from "@/components/OppDialog";
 import { ProfileHeader, Section } from "@/components/ProfileHeader";
 import {
   Dialog,
@@ -20,14 +19,8 @@ import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
 import { ACCOUNT_TYPE_LABEL, ORG_TYPE_LABEL } from "@/lib/auth";
 import { atUniversity, publicProfileUrl, type MyProfile, type ProfilePatch } from "@/lib/profiles";
-import type { OppStat } from "@/lib/opps";
-import {
-  useInterestTags,
-  useMyInterestIds,
-  useMyProfile,
-  useMyStats,
-  useRefreshOpps,
-} from "@/lib/queries";
+import { summarize } from "@/lib/dashboard";
+import { useInterestTags, useMyInterestIds, useMyProfile, useMyStats } from "@/lib/queries";
 import { isUnder14, validateDisplayName, validateOrgName } from "@/lib/validators";
 
 export const Route = createFileRoute("/profile")({
@@ -205,146 +198,49 @@ function Body({
             text={[o.orgName, ORG_TYPE_LABEL[o.orgType], o.website].filter(Boolean).join(" · ")}
           />
           <Section title="ПРОВЕРКА" text={VERIFICATION[o.verificationStatus]} />
-          <Dashboard verified={o.verificationStatus === "verified"} />
+          <DashboardTeaser />
         </>
       )}
     </>
   );
 }
 
-const STATUS_LABEL = { published: "публикувана", draft: "чернова", archived: "архив" } as const;
-
-/** Organizer dashboard: own items and how many people saved each. */
-function Dashboard({ verified }: { verified: boolean }) {
+/** The organizer's headline numbers; the full dashboard is at /dashboard. */
+function DashboardTeaser() {
   const stats = useMyStats(true);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState<OppStat | null>(null);
-  const rows = stats.data ?? [];
-  const published = rows.filter((r) => r.status === "published").length;
-  const drafts = rows.filter((r) => r.status === "draft").length;
-  const saves = rows.reduce((n, r) => n + r.saves, 0);
+  const s = summarize(stats.data ?? []);
   const tiles = [
-    { n: published, label: "публикувани", cls: "bg-accent" },
-    { n: drafts, label: "чернови", cls: "bg-card" },
-    { n: saves, label: "запазвания", cls: "bg-primary text-primary-foreground" },
+    { n: s.published, label: "публикувани", cls: "bg-accent" },
+    { n: s.drafts, label: "чернови", cls: "bg-card" },
+    { n: s.saves, label: "запазвания", cls: "bg-primary text-primary-foreground" },
   ];
   return (
     <section>
       <h2 className="mb-4 font-heavy text-3xl">
         <span className="ransom">ТАБЛО</span>
       </h2>
-      {stats.isPending ? (
-        <div className="zine h-32 animate-pulse bg-muted" aria-busy="true" />
-      ) : stats.isError ? (
-        <p className="zine bg-card p-4" role="alert">
-          Таблото не се зареди.{" "}
-          <button onClick={() => void stats.refetch()} className="font-bold underline">
-            Пак
-          </button>
-        </p>
-      ) : (
-        <>
-          <div className="mb-6 flex flex-wrap gap-4">
-            {tiles.map((t) => (
-              <div key={t.label} className={`zine flex items-end gap-2 px-5 py-3 ${t.cls}`}>
-                <span className="font-heavy text-4xl leading-none">{t.n}</span>
-                <span className="font-hand text-2xl leading-none">{t.label}</span>
-              </div>
-            ))}
-          </div>
-          {rows.length ? (
-            <ul className="zine divide-y-[3px] divide-ink bg-card">
-              {rows.map((r) => (
-                <li key={r.id} className="flex items-center gap-3 p-3">
-                  <span className="min-w-0 flex-1 truncate font-bold">{r.title}</span>
-                  <span className="border-2 border-ink px-2 text-xs font-bold uppercase">
-                    {STATUS_LABEL[r.status]}
-                  </span>
-                  <span className="w-24 text-right font-heavy">{r.saves} запазв.</span>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(r.id)}
-                    className="jitter border-2 border-ink p-1"
-                    aria-label={`Промени „${r.title}“`}
-                  >
-                    <Pencil className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleting(r)}
-                    className="jitter border-2 border-ink p-1 text-destructive"
-                    aria-label={`Изтрий „${r.title}“`}
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="zine bg-card p-6 font-hand text-2xl">
-              Още нямаш обяви.{" "}
-              <Link to="/calendar" className="underline">
-                Добави от календара
-              </Link>
-              .
-            </p>
-          )}
-        </>
-      )}
-      {editing && (
-        <OppDialog verified={verified} editId={editing} onClose={() => setEditing(null)} />
-      )}
-      {deleting && <DeleteDialog opp={deleting} onClose={() => setDeleting(null)} />}
+      <div className="flex flex-wrap items-center gap-4">
+        {stats.isPending ? (
+          <div className="zine h-16 w-64 animate-pulse bg-muted" aria-busy="true" />
+        ) : (
+          tiles.map((t) => (
+            <div key={t.label} className={`zine flex items-end gap-2 px-5 py-3 ${t.cls}`}>
+              <span className="font-heavy text-4xl leading-none">{t.n}</span>
+              <span className="font-hand text-2xl leading-none">{t.label}</span>
+            </div>
+          ))
+        )}
+        <Link
+          to="/dashboard"
+          className="zine jitter bg-secondary px-4 py-2 font-heavy text-xl text-secondary-foreground"
+        >
+          ОТВОРИ ТАБЛОТО →
+        </Link>
+      </div>
     </section>
   );
 }
 
-function DeleteDialog({ opp, onClose }: { opp: OppStat; onClose: () => void }) {
-  const refresh = useRefreshOpps();
-  const { busy, run } = useBusy();
-  async function remove() {
-    await run(async () => {
-      await api.opps.remove(opp.id);
-      await refresh();
-      toast.success("Обявата е изтрита");
-      onClose();
-    });
-  }
-  return (
-    <Dialog open onOpenChange={(v) => !v && !busy && onClose()}>
-      <DialogContent className="border-[3px] border-ink bg-card">
-        <DialogHeader>
-          <DialogTitle className="font-heavy text-3xl">ИЗТРИЙ ОБЯВАТА?</DialogTitle>
-          <DialogDescription>
-            „{opp.title}“ изчезва от фийда завинаги
-            {opp.saves > 0 ? `, и от запазените на ${opp.saves} души` : ""}. Това не може да се
-            върне.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            className="border-[3px] border-ink px-4 py-2 font-heavy text-lg"
-          >
-            ОТКАЗ
-          </button>
-          <button
-            type="button"
-            onClick={() => void remove()}
-            disabled={busy}
-            className="bg-destructive px-4 py-2 font-heavy text-lg text-destructive-foreground"
-          >
-            {busy ? "ТРИЯ…" : "ИЗТРИЙ"}
-          </button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** The topics the student picked, or a nudge to pick some. */
 function MyInterests() {
   const ids = useMyInterestIds(true);
   const tags = useInterestTags();

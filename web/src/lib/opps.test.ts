@@ -331,7 +331,44 @@ describe("organizer pages and dashboard", () => {
   it("dashboard stats: numbers come back as numbers", async () => {
     const { server, api } = setup();
     server.stats = [{ opportunity_id: OPP, title: "Купа", status: "draft", saves: "3" }];
-    expect(await api.myStats()).toEqual([{ id: OPP, title: "Купа", status: "draft", saves: 3 }]);
+    expect(await api.myStats()).toEqual([
+      {
+        id: OPP,
+        title: "Купа",
+        status: "draft",
+        saves: 3,
+        type: null,
+        deadlineAt: null,
+        startsAt: null,
+        endsAt: null,
+      },
+    ]);
+  });
+
+  it("dashboard stats: each item gets its type and dates", async () => {
+    const { server, db } = setup();
+    const api = createOppsApi(db);
+    await db.auth.signInWithPassword({ email: "petya@example.com", password: "abcdefghi1" });
+    server.stats = [{ opportunity_id: OPP, title: "Купа", status: "published", saves: 5 }];
+    server.opportunities = [
+      {
+        id: OPP,
+        type: "competition",
+        deadline_at: "2026-12-01T21:59:00Z",
+        starts_at: "2026-12-10T08:00:00Z",
+        ends_at: null,
+      },
+    ];
+    expect(await api.myStats()).toEqual([
+      expect.objectContaining({
+        saves: 5,
+        type: "competition",
+        deadlineAt: "2026-12-01T21:59:00Z",
+        startsAt: "2026-12-10T08:00:00Z",
+      }),
+    ]);
+    const q = server.requests.find((r) => r.url.pathname === "/rest/v1/opportunities")!;
+    expect(q.url.searchParams.get("organizer_id")).toMatch(/^eq\./);
   });
 });
 

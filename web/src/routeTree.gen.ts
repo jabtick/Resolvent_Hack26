@@ -16,6 +16,7 @@ import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CodeRouteImport } from './routes/code'
 import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as CreateProfileRouteImport } from './routes/create-profile'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForgotRouteImport } from './routes/forgot'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
@@ -63,6 +64,11 @@ const ConsentRoute = ConsentRouteImport.update({
 const CreateProfileRoute = CreateProfileRouteImport.update({
   id: '/create-profile',
   path: '/create-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotRoute = ForgotRouteImport.update({
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/code': typeof CodeRoute
   '/consent': typeof ConsentRoute
   '/create-profile': typeof CreateProfileRoute
+  '/dashboard': typeof DashboardRoute
   '/forgot': typeof ForgotRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/code': typeof CodeRoute
   '/consent': typeof ConsentRoute
   '/create-profile': typeof CreateProfileRoute
+  '/dashboard': typeof DashboardRoute
   '/forgot': typeof ForgotRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/code': typeof CodeRoute
   '/consent': typeof ConsentRoute
   '/create-profile': typeof CreateProfileRoute
+  '/dashboard': typeof DashboardRoute
   '/forgot': typeof ForgotRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/code'
     | '/consent'
     | '/create-profile'
+    | '/dashboard'
     | '/forgot'
     | '/join'
     | '/login'
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/code'
     | '/consent'
     | '/create-profile'
+    | '/dashboard'
     | '/forgot'
     | '/join'
     | '/login'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/code'
     | '/consent'
     | '/create-profile'
+    | '/dashboard'
     | '/forgot'
     | '/join'
     | '/login'
@@ -275,6 +287,7 @@ export interface RootRouteChildren {
   CodeRoute: typeof CodeRoute
   ConsentRoute: typeof ConsentRoute
   CreateProfileRoute: typeof CreateProfileRoute
+  DashboardRoute: typeof DashboardRoute
   ForgotRoute: typeof ForgotRoute
   JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: '/create-profile'
       fullPath: '/create-profile'
       preLoaderRoute: typeof CreateProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot': {
@@ -443,6 +463,7 @@ const rootRouteChildren: RootRouteChildren = {
   CodeRoute: CodeRoute,
   ConsentRoute: ConsentRoute,
   CreateProfileRoute: CreateProfileRoute,
+  DashboardRoute: DashboardRoute,
   ForgotRoute: ForgotRoute,
   JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,

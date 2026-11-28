@@ -7,6 +7,7 @@ import {
   Home,
   LogIn,
   LogOut,
+  LayoutDashboard,
   Menu,
   Settings,
   ShieldCheck,
@@ -16,7 +17,11 @@ import { useState } from "react";
 
 import { useAccount } from "@/components/AccountProvider";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+<<<<<<< Updated upstream
 import { api } from "@/lib/api";
+=======
+import { useMyProfile } from "@/lib/queries";
+>>>>>>> Stashed changes
 import { useTheme } from "@/lib/theme";
 
 const BRAND = "NO FUTURE?";
@@ -24,6 +29,7 @@ const BRAND = "NO FUTURE?";
 export function Nav() {
   const { status, signOut } = useAccount();
   const signedIn = status === "signedIn";
+<<<<<<< Updated upstream
   // Only to show the link; the database refuses admin actions for everyone else.
   const isAdmin = useQuery({
     queryKey: ["isAdmin", status],
@@ -31,6 +37,9 @@ export function Nav() {
     enabled: signedIn,
     staleTime: 5 * 60_000,
   });
+=======
+  const isOrganizer = useMyProfile().data?.type === "organizer";
+>>>>>>> Stashed changes
   // The theme is changed only in /settings; calling the hook here applies the saved one on every page.
   useTheme();
   const [open, setOpen] = useState(false);
@@ -81,6 +90,12 @@ export function Nav() {
                       <User />
                       Профил
                     </Link>
+                    {isOrganizer && (
+                      <Link to="/dashboard" className={item}>
+                        <LayoutDashboard />
+                        Табло
+                      </Link>
+                    )}
                     <Link to="/achievements" className={item}>
                       <Award />
                       Значки
