@@ -79,14 +79,18 @@ function SettingsPage() {
           <PasswordForm />
         </Card>
 
-        <Card title="ВИЗИЯ">
-          <div className="grid grid-cols-3 gap-3">
+        <Card title="ТЕМА">
+          {/* One column per theme, so the buttons are equal and reach both edges of the card. */}
+          <div
+            className="grid w-full gap-3"
+            style={{ gridTemplateColumns: `repeat(${THEMES.length}, minmax(0, 1fr))` }}
+          >
             {THEMES.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTheme(t.id)}
                 aria-pressed={theme === t.id}
-                className={`jitter border-[3px] border-ink py-4 font-heavy text-2xl transition-colors ${theme === t.id ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}
+                className={`jitter w-full border-[3px] border-ink py-4 text-center font-heavy text-2xl transition-colors ${theme === t.id ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}
               >
                 {t.label}
               </button>

@@ -178,14 +178,26 @@ function CalendarPage() {
                 // looked like a leftover selection after picking another day. Only the picked day
                 // is highlighted; the list shows a "ДНЕС" badge for today's events.
                 classNames={{ today: "" }}
+                // Hovering an event draws its period as one framed block (like a date-range pick):
+                // every day gets a tinted fill with top + bottom border, the first/last day close
+                // it with side borders, and a block that wraps to the next week is closed at the
+                // row edges so each week's piece still reads as part of one period.
                 modifiers={
-                  hovered
-                    ? { marked: [], period: hoveredPeriod ? [hoveredPeriod] : [] }
-                    : { marked, period: [] }
+                  hovered && hoveredPeriod
+                    ? {
+                        marked: [],
+                        period: [hoveredPeriod],
+                        periodStart: [hoveredPeriod.from],
+                        periodEnd: [hoveredPeriod.to],
+                      }
+                    : { marked, period: [], periodStart: [], periodEnd: [] }
                 }
                 modifiersClassNames={{
                   marked: "border-b-[3px] border-primary font-bold",
-                  period: "border-b-[5px] border-primary font-bold",
+                  period:
+                    "border-y-[3px] border-primary bg-primary/20 font-bold first:border-l-[3px] last:border-r-[3px]",
+                  periodStart: "border-l-[3px] rounded-l-md",
+                  periodEnd: "border-r-[3px] rounded-r-md",
                 }}
               />
             </div>
