@@ -19,7 +19,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
 import { ACCOUNT_TYPE_LABEL, ORG_TYPE_LABEL } from "@/lib/auth";
-import { publicProfileUrl, type MyProfile, type ProfilePatch } from "@/lib/profiles";
+import { atUniversity, publicProfileUrl, type MyProfile, type ProfilePatch } from "@/lib/profiles";
 import type { OppStat } from "@/lib/opps";
 import {
   useInterestTags,
@@ -125,7 +125,11 @@ function Body({
   }
 
   const hiddenForAge = s != null && isUnder14(s.birthDate, new Date()) && !s.consentGranted;
-  const subtitle = [`@${me.username}`, ACCOUNT_TYPE_LABEL[me.type], s?.city]
+  const subtitle = [
+    `@${me.username}`,
+    s && atUniversity(s) ? "студент" : ACCOUNT_TYPE_LABEL[me.type],
+    s?.city,
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -185,7 +189,7 @@ function Body({
         <>
           <Section title="ЗА МЕН" text={s.bio} />
           <Section
-            title="УЧИЛИЩЕ"
+            title={atUniversity(s) ? "УНИВЕРСИТЕТ" : "УЧИЛИЩЕ"}
             text={[s.school, s.grade ? `${s.grade} клас` : null].filter(Boolean).join(" · ")}
           />
           <MyInterests />
@@ -387,6 +391,10 @@ function EditDialog({
   // null = the person hasn't touched the picker: keep what's saved.
   const [picked, setPicked] = useState<number[] | null>(null);
   const interests = picked ?? saved.data ?? [];
+  // School pupils have a grade; university students don't (grade null — the feed relies on it).
+  const [level, setLevel] = useState<"school" | "university">(
+    s && atUniversity(s) ? "university" : "school",
+  );
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -396,10 +404,15 @@ function EditDialog({
     const name = o ? get("orgName") : get("displayName");
     const err = o ? validateOrgName(name) : validateDisplayName(name);
     const gradeText = get("grade");
-    const grade = gradeText ? Number(gradeText) : null;
+    const grade = level === "school" && gradeText ? Number(gradeText) : null;
     if (err) return setError(err);
-    if (s && grade != null && !(Number.isInteger(grade) && grade >= 1 && grade <= 12))
-      return setError("Класът е от 1 до 12.");
+    // A pupil without a grade would count as a university student in the feed.
+    if (
+      s &&
+      level === "school" &&
+      !(grade != null && Number.isInteger(grade) && grade >= 1 && grade <= 12)
+    )
+      return setError("Въведи клас от 1 до 12.");
     if (s && get("bio").length > 1000) return setError("„За мен“ е до 1000 знака.");
     setError(null);
     const p: ProfilePatch = {};
@@ -442,8 +455,31 @@ function EditDialog({
             <>
               {field("displayName", "Име", me.displayName)}
               {field("city", "Град", s.city)}
-              {field("school", "Училище", s.school)}
-              {field("grade", "Клас (1–12)", s.grade, { inputMode: "numeric" })}
+              <div className="text-sm font-bold">
+                Уча в
+                <div className="mt-1 flex gap-2" role="radiogroup" aria-label="Уча в">
+                  {(
+                    [
+                      ["school", "Училище"],
+                      ["university", "Университет"],
+                    ] as const
+                  ).map(([v, label]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      role="radio"
+                      aria-checked={level === v}
+                      onClick={() => setLevel(v)}
+                      className={`border-[3px] border-ink px-3 py-1 font-heavy text-lg transition-colors ${level === v ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {field("school", level === "school" ? "Училище" : "Университет", s.school)}
+              {level === "school" &&
+                field("grade", "Клас (1–12)", s.grade, { inputMode: "numeric" })}
               <label className="block text-sm font-bold">
                 За мен
                 <textarea name="bio" rows={4} defaultValue={s.bio ?? ""} className={inputClass} />

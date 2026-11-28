@@ -99,6 +99,14 @@ export type ProfilePatch = {
   interests?: number[];
 };
 
+/**
+ * A university student, not a school pupil: no grade (the database's rule, the feed uses it)
+ * and a school filled in — a pupil who just hasn't entered a grade yet stays a pupil.
+ */
+export function atUniversity(s: Pick<StudentInfo, "grade" | "school">): boolean {
+  return s.grade == null && !!s.school?.trim();
+}
+
 /** "Петя Иванова" → "ПИ"; empty → "?". */
 export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
