@@ -155,6 +155,9 @@ Deno.serve(handler(["POST"], async (req) => {
 
   if (body.action === "preview" || body.action === "grant" || body.action === "decline") {
     // Tokens are 256-bit random, but still: no guessing at scale.
+    // The IP comes from a header a client can fake, so a per-IP limit alone can be dodged;
+    // the overall cap below holds no matter what IP is claimed.
+    await rateLimit("consent-link:all", 2000, 3600);
     await rateLimit(`consent-link:${clientIp(req)}`, 30, 3600);
     const row = await byToken(body.token);
     const child = {
