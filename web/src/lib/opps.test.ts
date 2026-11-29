@@ -21,6 +21,8 @@ import {
   gradeRangeOf,
   isLevelTag,
   matchesLevels,
+  pinFeatured,
+  safeImageUrl,
 } from "./opps";
 
 it("'за кого?' filter: grade groups and university", () => {
@@ -557,4 +559,86 @@ it("toLocalInput gives a datetime-local value in local time", () => {
   expect(toLocalInput(d.toISOString())).toBe("2026-12-10T09:05");
   expect(toLocalInput(null)).toBe("");
   expect(toLocalInput("nonsense")).toBe("");
+});
+
+describe("pinFeatured", () => {
+  it("moves pinned items to the top by rank, the rest keep their order", () => {
+    const list = [
+      { id: "x", featuredRank: null },
+      { id: "b", featuredRank: 2 },
+      { id: "y" },
+      { id: "a", featuredRank: 1 },
+    ];
+    expect(pinFeatured(list).map((o) => o.id)).toEqual(["a", "b", "x", "y"]);
+  });
+  it("leaves a feed without pinned items alone", () => {
+    const list = [{ id: "x" }, { id: "y", featuredRank: null }];
+    expect(pinFeatured(list)).toBe(list);
+  });
+});
+
+describe("safeImageUrl", () => {
+  const STORAGE = "https://test.supabase.co/storage/v1/object/public/";
+  it("allows site paths and our own Storage", () => {
+    expect(safeImageUrl("/feed/liberhack.webp", STORAGE)).toBe("/feed/liberhack.webp");
+    expect(safeImageUrl(`${STORAGE}logos/a.png`, STORAGE)).toBe(`${STORAGE}logos/a.png`);
+  });
+  it("drops anything else", () => {
+    for (const bad of [
+      null,
+      "",
+      "https://tracker.example/p.gif",
+      "//tracker.example/p.gif",
+      "javascript:alert(1)",
+      "/feed/../../x",
+      "https://test.supabase.co.evil.example/storage/v1/object/public/a.png",
+    ]) {
+      expect(safeImageUrl(bad, STORAGE)).toBeNull();
+    }
+  });
+});
+
+describe("feed logos", () => {
+  it("maps image_url, image_backdrop and featured_rank; ignores foreign images", async () => {
+    const { server, api } = setup();
+    const row = {
+      title: "X",
+      type: "competition",
+      city: null,
+      is_online: false,
+      deadline_at: null,
+      starts_at: null,
+      description: "x",
+      external_url: null,
+      source_url: null,
+      organizer_id: null,
+      opportunity_tags: [],
+    };
+    server.opportunities = [
+      {
+        ...row,
+        id: "11111111-1111-1111-1111-111111111111",
+        image_url: "/feed/liberhack.webp",
+        image_backdrop: "dark",
+        featured_rank: 1,
+      },
+      {
+        ...row,
+        id: "22222222-2222-2222-2222-222222222222",
+        image_url: "https://tracker.example/p.gif",
+        image_backdrop: "light",
+        featured_rank: null,
+      },
+    ];
+    const [a, b] = await api.listFeed();
+    expect(a).toMatchObject({
+      logo: { src: "/feed/liberhack.webp", backdrop: "dark" },
+      featuredRank: 1,
+    });
+    expect(b!.logo).toBeUndefined();
+    expect(b!.featuredRank).toBeNull();
+    const select = server.readsOf("opportunities")[0]!.url.searchParams.get("select");
+    expect(select).toContain("image_url");
+    expect(select).toContain("featured_rank");
+  });
 });

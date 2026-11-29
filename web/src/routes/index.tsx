@@ -10,6 +10,7 @@ import {
   isLevelTag,
   LEVELS,
   matchesLevels,
+  pinFeatured,
   OPP_TYPE_LABEL,
   OPP_TYPES,
   type Level,
@@ -108,7 +109,7 @@ function Feed() {
   );
   const list = useMemo(
     () =>
-      (forYou ? recs.map((r) => r.opp) : all).filter((o) =>
+      (forYou ? recs.map((r) => r.opp) : pinFeatured(all)).filter((o) =>
         matches(o, q, types, tags, levels, online),
       ),
     [forYou, recs, all, q, types, tags, levels, online],

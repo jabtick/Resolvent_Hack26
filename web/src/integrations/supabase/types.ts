@@ -229,7 +229,9 @@ export type Database = {
           description: string | null;
           ends_at: string | null;
           external_url: string | null;
+          featured_rank: number | null;
           id: string;
+          image_backdrop: string;
           image_url: string | null;
           is_online: boolean;
           organizer_id: string | null;
@@ -250,7 +252,9 @@ export type Database = {
           description?: string | null;
           ends_at?: string | null;
           external_url?: string | null;
+          featured_rank?: number | null;
           id?: string;
+          image_backdrop?: string;
           image_url?: string | null;
           is_online?: boolean;
           organizer_id?: string | null;
@@ -271,7 +275,9 @@ export type Database = {
           description?: string | null;
           ends_at?: string | null;
           external_url?: string | null;
+          featured_rank?: number | null;
           id?: string;
+          image_backdrop?: string;
           image_url?: string | null;
           is_online?: boolean;
           organizer_id?: string | null;

@@ -45,7 +45,36 @@ export type Opp = {
   externalUrl: string | null;
   color: OppColor;
   isSample: boolean;
+  /** Organizer logo for the card background (`image_url`). */
+  logo?: Logo;
+  /** 1, 2, 3… = pinned to the top of the feed in that order. */
+  featuredRank?: number | null;
 };
+
+export type Logo = {
+  src: string;
+  /** Behind the logo: "dark" for light/neon logos, "light" for dark ones. */
+  backdrop: "dark" | "light";
+};
+
+/** Pinned items (`featuredRank` 1, 2, 3…) first in that order; the rest keep their order. */
+export function pinFeatured<T extends { featuredRank?: number | null }>(opps: T[]): T[] {
+  const top = opps
+    .filter((o) => o.featuredRank != null)
+    .sort((a, b) => a.featuredRank! - b.featuredRank!);
+  return top.length ? [...top, ...opps.filter((o) => o.featuredRank == null)] : opps;
+}
+
+/**
+ * The logo to show, or null. Only a site path ("/feed/x.webp") or a file in our own
+ * Storage: organizers can type any URL, and a third-party image would let that site see
+ * every visitor (GDPR).
+ */
+export function safeImageUrl(url: string | null | undefined, storagePublic: string): string | null {
+  if (!url || url.includes("..")) return null;
+  if (/^\/(?!\/)[\w\-./]+$/.test(url)) return url;
+  return url.startsWith(storagePublic) ? url : null;
+}
 
 export type Audience = Database["public"]["Enums"]["audience"];
 
@@ -351,7 +380,7 @@ async function guard<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 const SELECT =
-  "id, title, type, city, is_online, audience, deadline_at, starts_at, ends_at, description, external_url, source_url, organizer_id, opportunity_tags(tags(name))";
+  "id, title, type, city, is_online, audience, deadline_at, starts_at, ends_at, description, external_url, source_url, organizer_id, image_url, image_backdrop, featured_rank, opportunity_tags(tags(name))";
 
 type Row = {
   id: string;
@@ -367,10 +396,18 @@ type Row = {
   external_url: string | null;
   source_url: string | null;
   organizer_id: string | null;
+  image_url?: string | null;
+  image_backdrop?: string;
+  featured_rank?: number | null;
   opportunity_tags: { tags: { name: string } | null }[] | null;
 };
 
 export function createOppsApi(db: Db) {
+  // "https://<project>.supabase.co/storage/v1/object/public/": where our public files live.
+  const storageBase = db.storage
+    .from("x")
+    .getPublicUrl("x")
+    .data.publicUrl.replace(/[^/]+\/x$/, "");
   async function orgNames(ids: string[]): Promise<Map<string, string>> {
     if (!ids.length) return new Map();
     const { data, error } = await db
@@ -379,6 +416,12 @@ export function createOppsApi(db: Db) {
       .in("profile_id", ids);
     if (error) throw error;
     return new Map((data ?? []).map((o) => [o.profile_id, o.org_name]));
+  }
+
+  /** `{ logo }` when the row has a usable image, else nothing. */
+  function logoOf(r: Row): { logo: Logo } | Record<string, never> {
+    const src = safeImageUrl(r.image_url, storageBase);
+    return src ? { logo: { src, backdrop: r.image_backdrop === "dark" ? "dark" : "light" } } : {};
   }
 
   async function toOpps(rows: Row[]): Promise<Opp[]> {
@@ -400,6 +443,8 @@ export function createOppsApi(db: Db) {
       externalUrl: r.external_url ?? r.source_url,
       color: colorFor(r.id),
       isSample: false,
+      ...logoOf(r),
+      featuredRank: r.featured_rank ?? null,
     }));
   }
 
