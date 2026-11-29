@@ -144,7 +144,7 @@ function avatarSrc(db: Db, path: string | null): string | null {
 }
 
 /** Storage errors are not PostgREST errors; a missing bucket means the migration isn't applied. */
-function storageError(e: { message?: string }): AppError {
+export function storageError(e: { message?: string }): AppError {
   if (/bucket not found/i.test(e.message ?? "")) {
     return new AppError("Качването на снимки още не е включено.");
   }

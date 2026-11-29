@@ -2,10 +2,12 @@
 // their own (from /dashboard). Publishing needs a verified org;
 // the database enforces that too, this only hides the option.
 import { useQuery } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { ImagePlus, Trash2 } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { inputClass, useBusy } from "@/components/forms";
+import { backdrop as backdropClass } from "@/components/oppColors";
 import {
   Dialog,
   DialogContent,
@@ -15,9 +17,12 @@ import {
 } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
 import {
+  OPP_IMAGE_ACCEPT,
   OPP_TYPE_LABEL,
   OPP_TYPES,
   toLocalInput,
+  validateOppImage,
+  type Backdrop,
   type EditableOpp,
   type OppType,
 } from "@/lib/opps";
@@ -79,6 +84,19 @@ function OppForm({
   const [tagIds, setTagIds] = useState<number[]>(initial?.tagIds ?? []);
   // Which button was pressed, so only that one says "…" while saving.
   const [saving, setSaving] = useState<"publish" | "draft" | null>(null);
+  // Picture: a newly picked file (uploaded on save), or the saved URL, or none.
+  const [file, setFile] = useState<File | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(initial?.imageUrl ?? null);
+  const [imageBackdrop, setImageBackdrop] = useState<Backdrop>(initial?.imageBackdrop ?? "light");
+  const preview = useObjectUrl(file) ?? imageUrl;
+
+  function pick(f: File | undefined) {
+    if (!f) return;
+    const problem = validateOppImage(f);
+    if (problem) return setError(problem);
+    setError(null);
+    setFile(f);
+  }
 
   function flip(id: number) {
     setTagIds((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
@@ -97,6 +115,9 @@ function OppForm({
     const publish = canPublish && (submitter?.getAttribute("value") ?? "publish") === "publish";
     setSaving(publish ? "publish" : "draft");
     await run(async () => {
+      const old = initial?.imageUrl ?? null;
+      const uploaded = file ? await api.opps.uploadImage(file) : null;
+      const finalUrl = uploaded ?? imageUrl;
       const p = {
         title: get("title"),
         type: get("type") as OppType,
@@ -108,9 +129,18 @@ function OppForm({
         externalUrl: get("externalUrl") || null,
         publish,
         tagIds,
+        imageUrl: finalUrl,
+        imageBackdrop,
       };
-      if (initial) await api.opps.update(initial.id, p);
-      else await api.opps.create(p);
+      try {
+        if (initial) await api.opps.update(initial.id, p);
+        else await api.opps.create(p);
+      } catch (err) {
+        if (uploaded) void api.opps.removeImage(uploaded).catch(() => {});
+        throw err;
+      }
+      // The old picture was replaced or removed: delete its file (best effort).
+      if (old && old !== finalUrl) void api.opps.removeImage(old).catch(() => {});
       await refresh();
       toast.success(
         publish
@@ -194,6 +224,69 @@ function OppForm({
           className={inputClass}
         />
       </label>
+      <fieldset>
+        <legend className="text-sm font-bold">Снимка / лого</legend>
+        <p className="text-xs text-muted-foreground">
+          Показва се като фон на обявата във фийда. JPG, PNG или WebP, до 2 MB.
+        </p>
+        <div className="mt-2 flex flex-wrap items-start gap-3">
+          <div
+            className={`grid aspect-[4/3] w-40 shrink-0 place-items-center overflow-hidden border-[3px] border-ink ${backdropClass[imageBackdrop]}`}
+          >
+            {preview ? (
+              <img src={preview} alt="" className="h-[70%] w-[84%] object-contain" />
+            ) : (
+              <ImagePlus className="h-8 w-8 opacity-40" aria-hidden />
+            )}
+          </div>
+          <div className="space-y-2">
+            <label className="jitter inline-flex cursor-pointer items-center gap-2 border-[3px] border-ink bg-card px-3 py-1 font-heavy text-lg focus-within:shadow-brutal-pink">
+              <ImagePlus className="h-4 w-4" />
+              {preview ? "СМЕНИ" : "ИЗБЕРИ СНИМКА"}
+              <input
+                type="file"
+                accept={OPP_IMAGE_ACCEPT}
+                className="sr-only"
+                onChange={(e) => {
+                  pick(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {preview && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFile(null);
+                  setImageUrl(null);
+                }}
+                className="flex items-center gap-1 text-sm font-bold underline"
+              >
+                <Trash2 className="h-4 w-4" /> махни снимката
+              </button>
+            )}
+            <div role="radiogroup" aria-label="Фон зад снимката" className="flex gap-2">
+              {(
+                [
+                  ["light", "СВЕТЪЛ ФОН"],
+                  ["dark", "ТЪМЕН ФОН"],
+                ] as const
+              ).map(([v, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={imageBackdrop === v}
+                  onClick={() => setImageBackdrop(v)}
+                  className={`border-2 border-ink px-2 py-0.5 text-sm font-bold ${imageBackdrop === v ? "bg-ink text-paper" : "bg-card"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </fieldset>
       <label className="block text-sm font-bold">
         Описание
         <textarea
@@ -293,4 +386,16 @@ function OppForm({
       </div>
     </form>
   );
+}
+
+/** A preview URL for a picked file, freed again when the file changes. */
+function useObjectUrl(file: File | null): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file) return setUrl(null);
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  return url;
 }

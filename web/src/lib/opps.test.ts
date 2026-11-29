@@ -504,6 +504,74 @@ describe("organizer: edit, delete, tags", () => {
     await expect(api.remove(OPP)).rejects.toThrow("Обявата я няма или не е твоя.");
   });
 
+  const IMG_BASE = "https://test.supabase.co/storage/v1/object/public/opportunity-images/";
+  const png = () => new File(["x"], "logo.png", { type: "image/png" });
+
+  it("uploadImage puts the file in my own folder and returns its public URL", async () => {
+    const { server, api } = await signedIn();
+    const url = await api.uploadImage(png());
+    const up = server.requests.find(
+      (r) =>
+        r.method === "POST" && r.url.pathname.startsWith("/storage/v1/object/opportunity-images/"),
+    )!;
+    const path = up.url.pathname.slice("/storage/v1/object/opportunity-images/".length);
+    expect(path).toMatch(new RegExp(`^${fakeUid}/\\d+\\.png$`));
+    expect(url).toBe(`${IMG_BASE}${path}`);
+    // …and the feed shows it (it is in our own Storage).
+    expect(safeImageUrl(url, "https://test.supabase.co/storage/v1/object/public/")).toBe(url);
+  });
+
+  it("a wrong picture never reaches the server", async () => {
+    const { server, api } = await signedIn();
+    const svg = new File(["<svg/>"], "x.svg", { type: "image/svg+xml" });
+    await expect(api.uploadImage(svg)).rejects.toThrow(/JPG, PNG или WebP/);
+    const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "x.png", { type: "image/png" });
+    await expect(api.uploadImage(big)).rejects.toThrow(/2 MB/);
+    expect(server.requests.some((r) => r.url.pathname.startsWith("/storage/"))).toBe(false);
+  });
+
+  it("saves the picture and backdrop; leaving them out doesn't touch them", async () => {
+    const { server, api } = await signedIn();
+    server.on("PATCH /rest/v1/opportunities", () => json([{ id: OPP }]));
+    await api.update(OPP, {
+      ...draft,
+      imageUrl: `${IMG_BASE}${fakeUid}/1.png`,
+      imageBackdrop: "dark",
+    });
+    await api.update(OPP, draft);
+    const [a, b] = server.writesTo("opportunities");
+    expect(a!.body).toMatchObject({
+      image_url: `${IMG_BASE}${fakeUid}/1.png`,
+      image_backdrop: "dark",
+    });
+    expect(b!.body).not.toHaveProperty("image_url");
+    expect(b!.body).not.toHaveProperty("image_backdrop");
+  });
+
+  it("removeImage deletes only my own files", async () => {
+    const { server, api } = await signedIn();
+    await api.removeImage(`${IMG_BASE}someone-else/1.png`);
+    await api.removeImage("/feed/liberhack.webp");
+    await api.removeImage(`${IMG_BASE}${fakeUid}/../x.png`);
+    expect(server.requests.some((r) => r.method === "DELETE")).toBe(false);
+    await api.removeImage(`${IMG_BASE}${fakeUid}/1.png`);
+    const del = server.requests.find((r) => r.method === "DELETE")!;
+    expect(del.url.pathname).toBe("/storage/v1/object/opportunity-images");
+    expect(del.body).toEqual({ prefixes: [`${fakeUid}/1.png`] });
+  });
+
+  it("remove also deletes the item's picture", async () => {
+    const { server, api } = await signedIn();
+    server.on("DELETE /rest/v1/opportunities", () =>
+      json([{ id: OPP, image_url: `${IMG_BASE}${fakeUid}/1.png` }]),
+    );
+    await api.remove(OPP);
+    const del = server.requests.find(
+      (r) => r.method === "DELETE" && r.url.pathname === "/storage/v1/object/opportunity-images",
+    )!;
+    expect(del.body).toEqual({ prefixes: [`${fakeUid}/1.png`] });
+  });
+
   it("signed out: edit and delete ask to sign in", async () => {
     const api = createOppsApi(fakeClient(new FakeServer()));
     await expect(api.update(OPP, draft)).rejects.toThrow("Влез");
@@ -524,6 +592,8 @@ describe("organizer: edit, delete, tags", () => {
         deadline_at: null,
         description: null,
         external_url: "https://x.bg",
+        image_url: "/feed/x.webp",
+        image_backdrop: "dark",
         status: "draft",
         opportunity_tags: [{ tag_id: 4 }, { tag_id: 9 }],
       },
@@ -538,6 +608,8 @@ describe("organizer: edit, delete, tags", () => {
       deadlineAt: null,
       description: "",
       externalUrl: "https://x.bg",
+      imageUrl: "/feed/x.webp",
+      imageBackdrop: "dark",
       publish: false,
       status: "draft",
       tagIds: [4, 9],

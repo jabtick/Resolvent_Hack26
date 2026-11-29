@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Bookmark, MapPin } from "lucide-react";
 
+import { backdrop, bg } from "@/components/oppColors";
 import {
   formatStatus,
   OPP_TYPE_LABEL,
@@ -8,20 +9,7 @@ import {
   titleFontSize,
   type Logo,
   type Opp,
-  type OppColor,
 } from "@/lib/opps";
-
-export const bg: Record<OppColor, string> = {
-  primary: "bg-primary text-primary-foreground",
-  secondary: "bg-secondary text-secondary-foreground",
-  accent: "bg-accent text-accent-foreground",
-};
-
-// Fixed colours on purpose: the backdrop must suit the logo, not the site theme.
-const backdrop = {
-  dark: "bg-neutral-950 text-white",
-  light: "bg-white text-neutral-950",
-} as const;
 
 /** The card's picture for a featured item: the organizer's logo fills it, the title sits on a label. */
 function LogoCover({ o, logo }: { o: Opp; logo: Logo }) {
@@ -77,9 +65,13 @@ export function OppCard({
     >
       <div className="flex items-center gap-3 border-b-[3px] border-ink p-3">
         <div
-          className={`grid h-11 w-11 place-items-center rounded-full border-[3px] border-ink font-heavy text-xl ${bg[o.color]}`}
+          className={`grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-ink font-heavy text-xl ${o.logo ? backdrop[o.logo.backdrop] : bg[o.color]}`}
         >
-          {Array.from(o.org)[0]}
+          {o.logo ? (
+            <img src={o.logo.src} alt="" className="h-[70%] w-[70%] object-contain" />
+          ) : (
+            Array.from(o.org)[0]
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{o.org}</p>

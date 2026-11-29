@@ -7,6 +7,7 @@ import { SAMPLE_OPPS } from "@/data/sampleOpps";
 import type { Database } from "@/integrations/supabase/types";
 
 import { AppError, mapError } from "./errors";
+import { storageError } from "./profiles";
 
 type Db = SupabaseClient<Database>;
 export type OppType = Database["public"]["Enums"]["opportunity_type"];
@@ -51,11 +52,28 @@ export type Opp = {
   featuredRank?: number | null;
 };
 
-export type Logo = {
-  src: string;
-  /** Behind the logo: "dark" for light/neon logos, "light" for dark ones. */
-  backdrop: "dark" | "light";
+/** Behind a logo: "dark" for light/neon logos, "light" for dark ones. */
+export type Backdrop = "dark" | "light";
+
+export type Logo = { src: string; backdrop: Backdrop };
+
+// ---- Pictures organizers add to their items (Storage bucket "opportunity-images") ----
+
+export const OPP_IMAGE_BUCKET = "opportunity-images";
+export const OPP_IMAGE_MAX_BYTES = 2 * 1024 * 1024; // same limit as the bucket
+const OPP_IMAGE_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
 };
+export const OPP_IMAGE_ACCEPT = Object.keys(OPP_IMAGE_EXT).join(",");
+
+/** Null when the file can be an item's picture, otherwise the reason. No SVG: it can carry script. */
+export function validateOppImage(f: { type: string; size: number }): string | null {
+  if (!OPP_IMAGE_EXT[f.type]) return "Снимката трябва да е JPG, PNG или WebP.";
+  if (f.size > OPP_IMAGE_MAX_BYTES) return "Снимката е над 2 MB. Избери по-малка.";
+  return null;
+}
 
 /** Pinned items (`featuredRank` 1, 2, 3…) first in that order; the rest keep their order. */
 export function pinFeatured<T extends { featuredRank?: number | null }>(opps: T[]): T[] {
@@ -167,6 +185,9 @@ export type NewOpp = {
   publish: boolean;
   /** Tag ids from `tags`. Left out = tags are not touched. */
   tagIds?: number[] | undefined;
+  /** Picture URL (from `uploadImage`), null = none. Left out = not touched. */
+  imageUrl?: string | null | undefined;
+  imageBackdrop?: Backdrop | undefined;
 };
 
 /** One of the organizer's own items, as the edit form needs it. */
@@ -189,6 +210,8 @@ function toColumns(p: NewOpp) {
     description: p.description,
     external_url: p.externalUrl,
     status: p.publish ? ("published" as const) : ("draft" as const),
+    ...(p.imageUrl !== undefined && { image_url: p.imageUrl }),
+    ...(p.imageBackdrop !== undefined && { image_backdrop: p.imageBackdrop }),
   };
 }
 
@@ -460,6 +483,19 @@ export function createOppsApi(db: Db) {
     if (ins.error) throw ins.error;
   }
 
+  /** The Storage path of one of my own pictures, from its public URL; null for anything else. */
+  function ownImagePath(url: string | null, me: string): string | null {
+    const prefix = `${storageBase}${OPP_IMAGE_BUCKET}/`;
+    if (!url?.startsWith(prefix)) return null;
+    const path = url.slice(prefix.length);
+    return path.startsWith(`${me}/`) && !path.includes("..") ? path : null;
+  }
+
+  async function removeOwnImage(url: string | null, me: string) {
+    const path = ownImagePath(url, me);
+    if (path) await db.storage.from(OPP_IMAGE_BUCKET).remove([path]); // a leftover file is harmless
+  }
+
   async function uid(): Promise<string | null> {
     const { data } = await db.auth.getSession();
     return data.session?.user.id ?? null;
@@ -619,7 +655,7 @@ export function createOppsApi(db: Db) {
         const { data, error } = await db
           .from("opportunities")
           .select(
-            "id, title, type, city, is_online, starts_at, deadline_at, description, external_url, status, opportunity_tags(tag_id)",
+            "id, title, type, city, is_online, starts_at, deadline_at, description, external_url, image_url, image_backdrop, status, opportunity_tags(tag_id)",
           )
           .eq("id", id)
           .eq("organizer_id", me)
@@ -636,6 +672,8 @@ export function createOppsApi(db: Db) {
           deadlineAt: data.deadline_at,
           description: data.description ?? "",
           externalUrl: data.external_url,
+          imageUrl: data.image_url,
+          imageBackdrop: data.image_backdrop === "dark" ? "dark" : "light",
           publish: data.status === "published",
           status: data.status,
           tagIds: (data.opportunity_tags ?? []).map((t) => t.tag_id),
@@ -668,9 +706,38 @@ export function createOppsApi(db: Db) {
           .delete()
           .eq("id", id)
           .eq("organizer_id", me)
-          .select("id");
+          .select("id, image_url");
         if (error) throw error;
         if (!data?.length) throw new AppError(NOT_YOURS);
+        await removeOwnImage(data[0]!.image_url, me);
+      }),
+
+    /**
+     * Uploads a picture to "opportunity-images/<uid>/<time>.<ext>" and returns its public
+     * URL, to save as the item's `imageUrl`.
+     */
+    uploadImage: (file: File) =>
+      guard(async (): Promise<string> => {
+        const problem = validateOppImage(file);
+        if (problem) throw new AppError(problem);
+        const me = await uid();
+        if (!me) throw new AppError("Влез, за да качиш снимка.");
+        const path = `${me}/${Date.now()}.${OPP_IMAGE_EXT[file.type]}`;
+        const bucket = db.storage.from(OPP_IMAGE_BUCKET);
+        const up = await bucket.upload(path, file, {
+          contentType: file.type,
+          cacheControl: "3600",
+          upsert: false,
+        });
+        if (up.error) throw storageError(up.error);
+        return bucket.getPublicUrl(path).data.publicUrl;
+      }),
+
+    /** Deletes a picture that is no longer used (only my own files; best effort). */
+    removeImage: (url: string | null) =>
+      guard(async () => {
+        const me = await uid();
+        if (me) await removeOwnImage(url, me);
       }),
 
     setSaved: (opp: Pick<Opp, "id" | "isSample">, saved: boolean) =>

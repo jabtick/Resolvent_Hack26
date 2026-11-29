@@ -13,7 +13,7 @@ import {
 
 import { useAccount } from "@/components/AccountProvider";
 import { Nav } from "@/components/Nav";
-import { bg } from "@/components/OppCard";
+import { backdrop, bg } from "@/components/oppColors";
 import { api } from "@/lib/api";
 import { formatWhen, isOngoing, OPP_TYPE_LABEL, periodOf, placeOf } from "@/lib/opps";
 import { useSavedIds, useToggleSaved } from "@/lib/queries";
@@ -78,15 +78,30 @@ function Detail() {
         </Link>
         <div className="grid gap-8 md:grid-cols-[1fr_300px]">
           <div className="space-y-6">
-            <div className={`zine animate-in fade-in zoom-in-95 p-8 duration-500 ${bg[o.color]}`}>
-              <span className="ransom text-xl">{OPP_TYPE_LABEL[o.type]}</span>
-              {o.isSample && (
-                <span className="ml-2 border-[3px] border-ink bg-card px-2 font-heavy text-lg text-card-foreground">
-                  ПРИМЕРНА
-                </span>
+            <div
+              className={`zine animate-in fade-in zoom-in-95 overflow-hidden duration-500 ${o.logo ? backdrop[o.logo.backdrop] : bg[o.color]}`}
+            >
+              {o.logo && (
+                <div className="grid h-56 place-items-center border-b-[3px] border-ink px-8 pt-8 md:h-72">
+                  <img
+                    src={o.logo.src}
+                    alt={`Лого: ${o.org}`}
+                    className="h-full max-h-full w-full max-w-lg object-contain"
+                  />
+                </div>
               )}
-              <h1 className="mt-4 font-display text-5xl leading-none md:text-7xl">{o.title}</h1>
-              <p className="mt-3 font-hand text-3xl">от {o.org}</p>
+              <div className="p-8">
+                <span className="ransom text-xl">{OPP_TYPE_LABEL[o.type]}</span>
+                {o.isSample && (
+                  <span className="ml-2 border-[3px] border-ink bg-card px-2 font-heavy text-lg text-card-foreground">
+                    ПРИМЕРНА
+                  </span>
+                )}
+                <h1 className="mt-4 font-display text-5xl leading-none [overflow-wrap:anywhere] md:text-7xl">
+                  {o.title}
+                </h1>
+                <p className="mt-3 font-hand text-3xl">от {o.org}</p>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {facts.map((f, i) => (
@@ -156,9 +171,13 @@ function Detail() {
             <div className="zine bg-card p-5">
               <div className="flex items-center gap-3">
                 <div
-                  className={`grid h-12 w-12 place-items-center rounded-full border-[3px] border-ink font-heavy text-2xl ${bg[o.color]}`}
+                  className={`grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-ink font-heavy text-2xl ${o.logo ? backdrop[o.logo.backdrop] : bg[o.color]}`}
                 >
-                  {Array.from(o.org)[0]}
+                  {o.logo ? (
+                    <img src={o.logo.src} alt="" className="h-[70%] w-[70%] object-contain" />
+                  ) : (
+                    Array.from(o.org)[0]
+                  )}
                 </div>
                 <div className="min-w-0">
                   <p className="truncate font-bold">{o.org}</p>
