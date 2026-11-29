@@ -3,6 +3,7 @@
 //
 // Body: { "confirm": "DELETE" }  — guards against accidental calls.
 //
+// Also removes the profile pictures in Storage (not reached by the cascade).
 // Relies on the schema: every table that holds a user's data must reference
 // auth.users(id) with ON DELETE CASCADE, so deleting the auth user removes it all.
 
@@ -23,7 +24,23 @@ Deno.serve(handler(["POST"], async (req) => {
     );
   }
 
-  const { error } = await adminClient().auth.admin.deleteUser(user.id);
+  const admin = adminClient();
+
+  // Profile pictures live in Storage ("avatars/<uid>/..."), which the database cascade
+  // does not reach: remove them first. Done before deleting the user, so a failure here
+  // stops the deletion instead of leaving a picture with no owner.
+  const { data: files, error: listError } = await admin.storage
+    .from("avatars")
+    .list(user.id, { limit: 1000 });
+  if (listError) throw listError;
+  if (files?.length) {
+    const { error: removeError } = await admin.storage
+      .from("avatars")
+      .remove(files.map((f) => `${user.id}/${f.name}`));
+    if (removeError) throw removeError;
+  }
+
+  const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) throw error;
 
   return json({ deleted: true });
