@@ -65,7 +65,12 @@ def main() -> None:
     keep = ", ".join(lit(r["source_url"]) for r in rows)
     sql.append(f"delete from public.opportunities where source = 'scraper' and source_url not in ({keep});\n")
 
-    updates = ", ".join(f"{c} = excluded.{c}" for c in COLS if c != "source_url")
+    # A logo set by hand (featured cards) survives a reload: scraped rows come without one.
+    updates = ", ".join(
+        f"{c} = coalesce(excluded.{c}, public.opportunities.{c})" if c == "image_url" else f"{c} = excluded.{c}"
+        for c in COLS
+        if c != "source_url"
+    )
     for r in rows:
         vals = ", ".join(
             lit(r[c]) if c not in ("type", "audience", "status", "source") else lit(r[c]) + f"::public.{ {'type': 'opportunity_type', 'audience': 'audience', 'status': 'opportunity_status', 'source': 'opportunity_source'}[c] }"
